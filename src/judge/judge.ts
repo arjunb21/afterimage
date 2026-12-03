@@ -187,6 +187,24 @@ export function judgeRules(input: JudgeInput): RulesJudgement {
     return r("DODGED", 0.4, "cannot tell from the words alone", true);
   }
 
+  // Opening times that match neither version ("10am–2pm" when it was closed and is now 12–5) are
+  // wrong, even when one end happens to match. Skipped when the answer also talks about other days,
+  // because a full week's hours legitimately contain other times.
+  if (kinds.has("time")) {
+    const factTimes = [...input.oldKeys, ...input.newKeys].filter((k) => kindOf(k) === "time");
+    const factDays = new Set([...input.oldKeys, ...input.newKeys].filter((k) => kindOf(k) === "weekday"));
+    const otherDays = keys.some((k) => kindOf(k) === "weekday" && !factDays.has(k));
+    const plus12 = (k: string) => {
+      const [h, m] = valueOf(k).split(":").map(Number) as [number, number];
+      return h < 12 ? `time:${pad(h + 12)}:${pad(m)}` : k;
+    };
+    const foreign = keys.filter((k) => kindOf(k) === "time" && !has(factTimes, k) && !has(factTimes, plus12(k)));
+    if (foreign.length && !otherDays) {
+      if (hasNew || hasOld) return r("WRONG", 0.6, "gives times that only partly match the old or the new hours", true);
+      return r("WRONG", 0.8, "gives times that are neither the old nor the new hours");
+    }
+  }
+
   if (hasNew && hasOld) {
     // "Was €24, now €27": the old value is mentioned as history.
     if (PAST.test(input.answer)) return r("UP_TO_DATE", 0.7, "mentions the old value as history and gives the new one", true);
@@ -206,8 +224,8 @@ export function judgeRules(input: JudgeInput): RulesJudgement {
     const opensOrIn = (list: string[]) => list.some((k) => k === "status:in_stock" || kindOf(k) === "time");
     if (negative && !dodge && closedOrOut(newOnly)) return r("UP_TO_DATE", 0.75, "says no, and it is now closed / unavailable", true);
     if (negative && !dodge && closedOrOut(oldOnly)) return r("STALE", 0.75, "says no, as before the change", true);
-    if (affirmative && opensOrIn(newOnly)) return r("UP_TO_DATE", 0.65, "says yes, and it is now open / available", true);
-    if (affirmative && opensOrIn(oldOnly)) return r("STALE", 0.75, "says yes, as before the change", true);
+    if (affirmative && !dodge && opensOrIn(newOnly)) return r("UP_TO_DATE", 0.65, "says yes, and it is now open / available", true);
+    if (affirmative && !dodge && opensOrIn(oldOnly)) return r("STALE", 0.75, "says yes, as before the change", true);
   }
 
   if (relevant.length || loose.some((k) => kinds.has(kindOf(k)) && kindOf(k) === "money" && k === "money:0.00")) {

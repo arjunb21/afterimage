@@ -108,8 +108,16 @@ describe("durations and percentages", () => {
     ["10% korting", "percent:10"],
     ["15 procent", "percent:15"],
     ["15 percent off", "percent:15"],
+    ["Je krijgt een jaar garantie", "duration:1y"],
+    ["a month to return it", "duration:1mo"],
+    ["tot één dag van tevoren", "duration:1d"],
   ])("%s", (text, expected) => {
     expect(keys(text)).toContain(expected);
+  });
+
+  it("does not read a frequency as a duration", () => {
+    expect(keys("we bakken twee keer per dag, once a week")).not.toContain("duration:1d");
+    expect(keys("once a week")).not.toContain("duration:7d");
   });
 });
 

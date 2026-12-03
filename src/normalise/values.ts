@@ -247,6 +247,18 @@ const RULES: Rule[] = [
       return [{ kind: "duration", canonical: `${n}y` }];
     },
   },
+  // "een jaar", "a month", "één dag": one unit, written with an article. Not "once a week" or
+  // "twee keer per dag", which are frequencies.
+  {
+    re: new RegExp(`(?<!(?:once|twice|times|keer|per|elke|every|each)\\s+)${B}(een|één|a|an)\\s+(jaar|maand|week|dag|year|month|week|day)${E}`, "giu"),
+    emit: (m) => {
+      const unit = m[2]!.toLowerCase();
+      if (unit === "jaar" || unit === "year") return [{ kind: "duration", canonical: "1y" }];
+      if (unit === "maand" || unit === "month") return [{ kind: "duration", canonical: "1mo" }];
+      if (unit === "week") return [{ kind: "duration", canonical: "7d" }];
+      return [{ kind: "duration", canonical: "1d" }];
+    },
+  },
   // Percentages: 10%, 15 procent, fifteen percent
   {
     re: new RegExp(`${B}(\\d+(?:[.,]\\d+)?|${NUM_WORD_SRC})\\s?(%|procent|percent|pct)(?![\\p{L}])`, "giu"),
