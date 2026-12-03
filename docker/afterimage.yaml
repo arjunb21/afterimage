@@ -1,0 +1,16 @@
+# Settings for the Docker setup. Mounted at /config/afterimage.yaml.
+# No secrets in this file: only the names of environment variables that hold them.
+data_dir: /data
+clients_dir: /config/clients
+ollama:
+  # The host's Ollama (see docker-compose.yml); override with AFTERIMAGE_OLLAMA_URL.
+  base_url: http://host.docker.internal:11434
+  models:
+    extraction: gemma4:e2b
+    questions: gemma4:e2b
+    judge: qwen3.5:9b   # set to "" to judge with rules only (D9)
+dashboard:
+  # Inside the container the dashboard must listen on all interfaces, so a token is required.
+  host: 0.0.0.0
+  port: 4300
+  token_env: AFTERIMAGE_DASHBOARD_TOKEN

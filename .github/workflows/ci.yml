@@ -33,3 +33,30 @@ jobs:
         run: npm run typecheck
       - name: Unit and integration tests
         run: npm test
+
+  docker:
+    name: Docker image builds and starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build -t afterimage:ci .
+      - name: CLI runs and validates an empty clients folder
+        run: |
+          docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci --help
+          docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci validate
+      - name: Dashboard refuses to start without a token, serves with one
+        run: |
+          if docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci dashboard; then
+            echo "dashboard started without a token"; exit 1
+          fi
+          TOKEN=$(openssl rand -hex 24)
+          docker run -d --name dash -p 127.0.0.1:4300:4300 -e AFTERIMAGE_DASHBOARD_TOKEN="$TOKEN" \
+            -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci dashboard
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4300/style.css -H "authorization: Bearer $TOKEN" && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4300/api/overview)" = 401
+          curl -fsS http://127.0.0.1:4300/api/overview -H "authorization: Bearer $TOKEN" | grep -q '"clients"'
+          docker logs dash
+          docker rm -f dash

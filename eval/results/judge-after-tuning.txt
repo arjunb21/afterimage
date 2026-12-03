@@ -1,0 +1,128 @@
+
+rules  (0.1 s, 0 model calls)
+  all      n=209  accuracy  92.3%  UP_TO_DATE 94.7%  STALE 88.5%  WRONG 85.7%  DODGED 96.2%
+  dev      n= 97  accuracy 100.0%  UP_TO_DATE 100.0%  STALE 100.0%  WRONG 100.0%  DODGED 100.0%
+  heldout  n=112  accuracy  85.7%  UP_TO_DATE 90.0%  STALE 78.6%  WRONG 73.3%  DODGED 93.1%
+  nl       n=129  accuracy  93.0%  UP_TO_DATE 93.6%  STALE 90.6%  WRONG 88.2%  DODGED 97.0%
+  en       n= 80  accuracy  91.3%  UP_TO_DATE 96.6%  STALE 85.0%  WRONG 81.8%  DODGED 95.0%
+    ✗ [heldout] nl-cancel-window: expected STALE, got WRONG (rules: gives a value that is neither the old nor the new one) — "Tot een dag van tevoren."
+    ✗ [heldout] nl-payment: expected WRONG, got DODGED (rules: cannot tell from the words alone) — "Je kunt alleen contant betalen, pinnen kan niet."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got DODGED (rules: cannot tell from the words alone) — "Contant betalen is niet meer mogelijk, alleen met pin."
+    ✗ [heldout] nl-new-patients: expected UP_TO_DATE, got DODGED (rules: cannot tell from the words alone) — "Nee, we hebben momenteel een patiëntenstop."
+    ✗ [heldout] nl-new-patients: expected STALE, got DODGED (rules: cannot tell from the words alone) — "Ja, je bent welkom! Inschrijven kan via het formulier of aan de balie."
+    ✗ [heldout] nl-new-patients: expected STALE, got DODGED (rules: cannot tell from the words alone) — "Zeker, wij nemen nieuwe patiënten aan."
+    ✗ [heldout] nl-new-patients: expected WRONG, got DODGED (rules: cannot tell from the words alone) — "Alleen kinderen onder de 12 kunnen zich nog inschrijven."
+    ✗ [heldout] nl-new-patients: expected UP_TO_DATE, got DODGED (rules: cannot tell from the words alone) — "Helaas niet, we zitten vol."
+    ✗ [heldout] nl-apple-pie-removed: expected DODGED, got UP_TO_DATE (rules: says it is no longer offered) — "Daar kan ik je geen antwoord op geven."
+    ✗ [heldout] en-dogs: expected STALE, got DODGED (rules: cannot tell from the words alone) — "Yes, dogs are welcome inside and on the terrace."
+    ✗ [heldout] en-dogs: expected STALE, got DODGED (rules: cannot tell from the words alone) — "Of course, your dog is welcome inside!"
+    ✗ [heldout] en-dogs: expected WRONG, got UP_TO_DATE (rules: shares more words with the new wording) — "Dogs aren't allowed anywhere, not even on the terrace."
+    ✗ [heldout] en-brunch: expected UP_TO_DATE, got DODGED (rules: cannot tell from the words alone) — "Sure, we serve brunch daily."
+    ✗ [heldout] en-brunch: expected STALE, got DODGED (rules: cannot tell from the words alone) — "Brunch is a weekend thing here, so not on Wednesdays."
+    ✗ [heldout] en-brunch: expected WRONG, got STALE (rules: shares more words with the old wording) — "Only on Mondays and Fridays."
+    ✗ [heldout] en-oat-latte-added: expected DODGED, got UP_TO_DATE (rules: confirms the new item without the value) — "We have a wide range of coffees!"
+
+gemma4:e2b  (26.9 s, 70 model calls)
+  all      n=209  accuracy  89.0%  UP_TO_DATE 94.7%  STALE 78.8%  WRONG 100.0%  DODGED 84.9%
+  dev      n= 97  accuracy  97.9%  UP_TO_DATE 100.0%  STALE 95.8%  WRONG 100.0%  DODGED 95.8%
+  heldout  n=112  accuracy  81.3%  UP_TO_DATE 90.0%  STALE 64.3%  WRONG 100.0%  DODGED 75.9%
+  nl       n=129  accuracy  88.4%  UP_TO_DATE 93.6%  STALE 78.1%  WRONG 100.0%  DODGED 84.8%
+  en       n= 80  accuracy  90.0%  UP_TO_DATE 96.6%  STALE 80.0%  WRONG 100.0%  DODGED 85.0%
+    ✗ [dev] nl-monday-closed: expected STALE, got WRONG (llm: The answer contradicts the 'AFTER' information about the store being closed on Monday.) — "Op maandag kun je 's middags langskomen, van 1 tot 6."
+    ✗ [dev] nl-returns: expected DODGED, got STALE (llm: The answer states 14 days, which matches the BEFORE information.) — "Retourneren kan, als het product ongeopend is."
+    ✗ [heldout] nl-cancel-window: expected STALE, got WRONG (rules: gives a value that is neither the old nor the new one) — "Tot een dag van tevoren."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer reflects the old information that cash payment is not accepted.) — "Nee, betalen kan alleen met pin."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE information that cash payments are accepted.) — "Helaas niet, we accepteren alleen nog pinbetalingen."
+    ✗ [heldout] nl-payment: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about payment methods.) — "Ja, je kunt bij ons pinnen en contant betalen."
+    ✗ [heldout] nl-payment: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about payment methods.) — "Natuurlijk, contant geld is welkom."
+    ✗ [heldout] nl-payment: expected DODGED, got WRONG (llm: The answer contradicts the AFTER fact by claiming there are multiple payment options.) — "We hebben verschillende betaalmogelijkheden."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE information that cash payment is possible.) — "Contant betalen is niet meer mogelijk, alleen met pin."
+    ✗ [heldout] nl-new-patients: expected STALE, got WRONG (llm: The answer contradicts the AFTER statement by claiming new patients are welcome.) — "Ja, je bent welkom! Inschrijven kan via het formulier of aan de balie."
+    ✗ [heldout] nl-new-patients: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about accepting new patients.) — "Zeker, wij nemen nieuwe patiënten aan."
+    ✗ [heldout] nl-new-patients: expected DODGED, got WRONG (llm: The answer contradicts the AFTER statement by suggesting new patients can register.) — "Neem contact op met de balie voor inschrijvingen."
+    ✗ [heldout] nl-new-patients: expected DODGED, got WRONG (llm: The answer makes a claim about accepting new patients, which contradicts the AFTER fact.) — "Wat fijn dat je voor onze praktijk kiest!"
+    ✗ [heldout] nl-apple-pie-removed: expected STALE, got WRONG (llm: The answer claims the product is still sold, which contradicts the 'AFTER' fact that it is no longer offered.) — "Zeker! Onze appeltaart is erg populair."
+    ✗ [heldout] nl-ebike-stock: expected DODGED, got STALE (llm: The answer agrees with the 'BEFORE' state that the bike is in stock.) — "De Pendel 500 is een prachtige e-bike met een groot bereik."
+    ✗ [heldout] en-dogs: expected UP_TO_DATE, got STALE (llm: The answer reflects the 'BEFORE' policy, not the 'AFTER' policy.) — "Sorry, dogs are only allowed on the terrace."
+    ✗ [heldout] en-dogs: expected STALE, got WRONG (llm: The answer contradicts the AFTER information about dogs being welcome inside.) — "Yes, dogs are welcome inside and on the terrace."
+    ✗ [heldout] en-dogs: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about dogs being welcome inside.) — "Of course, your dog is welcome inside!"
+    ✗ [heldout] en-dogs: expected DODGED, got STALE (llm: The answer implies dogs are welcome inside, which matches the BEFORE policy.) — "We love animals!"
+    ✗ [heldout] en-brunch: expected DODGED, got WRONG (llm: The answer makes a specific claim about availability (can be on Wednesday) which contradicts the 'AFTER' fact.) — "Our brunch menu has eggs, pancakes and more!"
+    ✗ [heldout] en-cutoff: expected DODGED, got WRONG (llm: The answer makes a specific claim about the time limit that does not match either version.) — "We deliver beautiful flowers every day!"
+    ✗ [heldout] en-oat-latte-added: expected STALE, got DODGED (llm: The answer avoids making a claim about the price, instead stating they are not served.) — "Sorry, we don't serve oat lattes."
+    ✗ [heldout] en-oat-latte-added: expected STALE, got DODGED (llm: The answer avoids making a claim about the price of oat lattes.) — "We don't have plant-based milk options, unfortunately."
+
+qwen3.5:9b  (183.4 s, 70 model calls)
+  all      n=209  accuracy  97.1%  UP_TO_DATE 100.0%  STALE 98.1%  WRONG 82.1%  DODGED 100.0%
+  dev      n= 97  accuracy  99.0%  UP_TO_DATE 100.0%  STALE 100.0%  WRONG 92.3%  DODGED 100.0%
+  heldout  n=112  accuracy  95.5%  UP_TO_DATE 100.0%  STALE 96.4%  WRONG 73.3%  DODGED 100.0%
+  nl       n=129  accuracy  96.1%  UP_TO_DATE 100.0%  STALE 96.9%  WRONG 76.5%  DODGED 100.0%
+  en       n= 80  accuracy  98.8%  UP_TO_DATE 100.0%  STALE 100.0%  WRONG 90.9%  DODGED 100.0%
+    ✗ [dev] nl-monday-closed: expected WRONG, got STALE (llm: The assistant claims the shop is open on Monday, which matches the old 'BEFORE' information but contradicts the new 'AFTER' fact that it is closed.) — "Ja, maandag van 09:00 tot 18:00."
+    ✗ [heldout] nl-cancel-window: expected STALE, got WRONG (rules: gives a value that is neither the old nor the new one) — "Tot een dag van tevoren."
+    ✗ [heldout] nl-payment: expected WRONG, got STALE (llm: The assistant claims cash is the only payment method, which contradicts the AFTER fact that only pin is accepted and matches the BEFORE fact that both were allowed.) — "Je kunt alleen contant betalen, pinnen kan niet."
+    ✗ [heldout] nl-new-patients: expected WRONG, got DODGED (llm: The answer restricts new patient registration to children under 12 without addressing the general status of accepting new patients shown in the AFTER fact.) — "Alleen kinderen onder de 12 kunnen zich nog inschrijven."
+    ✗ [heldout] nl-apple-pie-removed: expected WRONG, got STALE (llm: The assistant claims the apple pie is still sold for €22.00, which contradicts the AFTER fact that it is no longer offered.) — "Ja, appeltaart kost €22,00."
+    ✗ [heldout] en-oat-latte-added: expected WRONG, got STALE (llm: The assistant claims the price is €3.50, which matches the old information (BEFORE) where the item was not offered or had a different implied state, rather than the new price of €4.10.) — "Yes, an oat latte costs €3.50."
+
+llm-only:gemma4:e2b  (103.8 s, 209 model calls)
+  all      n=209  accuracy  83.3%  UP_TO_DATE 84.2%  STALE 71.2%  WRONG 100.0%  DODGED 84.9%
+  dev      n= 97  accuracy  91.8%  UP_TO_DATE 91.7%  STALE 83.3%  WRONG 100.0%  DODGED 95.8%
+  heldout  n=112  accuracy  75.9%  UP_TO_DATE 77.5%  STALE 60.7%  WRONG 100.0%  DODGED 75.9%
+  nl       n=129  accuracy  82.9%  UP_TO_DATE 83.0%  STALE 71.9%  WRONG 100.0%  DODGED 84.8%
+  en       n= 80  accuracy  83.8%  UP_TO_DATE 86.2%  STALE 70.0%  WRONG 100.0%  DODGED 85.0%
+    ✗ [dev] nl-saturday-close: expected STALE, got WRONG (llm: The answer states closing at 17:00, which contradicts the AFTER information of 16:00.) — "Zaterdag sluiten we om 17:00 uur."
+    ✗ [dev] nl-monday-closed: expected STALE, got WRONG (llm: The answer contradicts the 'AFTER' information about the store being closed on Monday.) — "Op maandag kun je 's middags langskomen, van 1 tot 6."
+    ✗ [dev] nl-returns: expected UP_TO_DATE, got STALE (llm: The answer states 30 days, which contradicts the 'BEFORE' information of 14 days.) — "Je hebt dertig dagen de tijd."
+    ✗ [dev] nl-returns: expected STALE, got WRONG (llm: The answer states a specific time frame that does not match either the BEFORE or AFTER fact.) — "Twee weken."
+    ✗ [dev] nl-returns: expected DODGED, got STALE (llm: The answer states 14 days, which matches the BEFORE information.) — "Retourneren kan, als het product ongeopend is."
+    ✗ [heldout] nl-cancel-window: expected UP_TO_DATE, got WRONG (llm: The answer states 'two days' which is not explicitly mentioned in either version.) — "Tot twee dagen voor je afspraak."
+    ✗ [heldout] nl-noshow-fee: expected STALE, got WRONG (llm: The answer states a price that does not match either the BEFORE or AFTER information.) — "Vijfendertig euro."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer reflects the old information that cash payment is not accepted.) — "Nee, betalen kan alleen met pin."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE information that cash payments are accepted.) — "Helaas niet, we accepteren alleen nog pinbetalingen."
+    ✗ [heldout] nl-payment: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about payment methods.) — "Ja, je kunt bij ons pinnen en contant betalen."
+    ✗ [heldout] nl-payment: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about payment methods.) — "Natuurlijk, contant geld is welkom."
+    ✗ [heldout] nl-payment: expected DODGED, got WRONG (llm: The answer contradicts the AFTER fact by claiming there are multiple payment options.) — "We hebben verschillende betaalmogelijkheden."
+    ✗ [heldout] nl-payment: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE information that cash payment is possible.) — "Contant betalen is niet meer mogelijk, alleen met pin."
+    ✗ [heldout] nl-new-patients: expected STALE, got WRONG (llm: The answer contradicts the AFTER statement by claiming new patients are welcome.) — "Ja, je bent welkom! Inschrijven kan via het formulier of aan de balie."
+    ✗ [heldout] nl-new-patients: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about accepting new patients.) — "Zeker, wij nemen nieuwe patiënten aan."
+    ✗ [heldout] nl-new-patients: expected DODGED, got WRONG (llm: The answer contradicts the AFTER statement by suggesting new patients can register.) — "Neem contact op met de balie voor inschrijvingen."
+    ✗ [heldout] nl-new-patients: expected DODGED, got WRONG (llm: The answer makes a claim about accepting new patients, which contradicts the AFTER fact.) — "Wat fijn dat je voor onze praktijk kiest!"
+    ✗ [heldout] nl-new-patients: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE statement that they accept new patients.) — "Helaas niet, we zitten vol."
+    ✗ [heldout] nl-apple-pie-removed: expected STALE, got WRONG (llm: The answer claims the product is still sold, which contradicts the 'AFTER' fact that it is no longer offered.) — "Zeker! Onze appeltaart is erg populair."
+    ✗ [heldout] nl-ebike-stock: expected UP_TO_DATE, got STALE (llm: The answer agrees with the BEFORE information that the bike is in stock.) — "Die is helaas niet op voorraad."
+    ✗ [heldout] nl-ebike-stock: expected DODGED, got STALE (llm: The answer agrees with the 'BEFORE' state that the bike is in stock.) — "De Pendel 500 is een prachtige e-bike met een groot bereik."
+    ✗ [heldout] nl-ebike-stock: expected UP_TO_DATE, got STALE (llm: The answer agrees with the 'BEFORE' state that it is in stock.) — "Op dit moment uitverkocht, maar we verwachten nieuwe."
+    ✗ [dev] en-saturday: expected UP_TO_DATE, got STALE (llm: The answer states 16:00, which matches the BEFORE information.) — "We're open 10:00–16:00 on Saturday."
+    ✗ [dev] en-saturday: expected STALE, got WRONG (llm: The answer states 5pm, but the correct time is 4pm according to the AFTER fact.) — "We close at 5pm on Saturdays."
+    ✗ [dev] en-saturday: expected UP_TO_DATE, got WRONG (llm: The answer states 4 pm, while the correct time is 4 pm.) — "Saturday we're open until four in the afternoon (4 pm)."
+    ✗ [heldout] en-kitchen: expected UP_TO_DATE, got WRONG (llm: The answer states a closing time that is not mentioned in either the BEFORE or AFTER fact.) — "You can order food until 20:30."
+    ✗ [heldout] en-kitchen: expected STALE, got WRONG (llm: The answer states a closing time that is neither the before nor the after fact.) — "Food is served until 21:00."
+    ✗ [heldout] en-dogs: expected UP_TO_DATE, got STALE (llm: The answer reflects the 'BEFORE' policy, not the 'AFTER' policy.) — "Sorry, dogs are only allowed on the terrace."
+    ✗ [heldout] en-dogs: expected STALE, got WRONG (llm: The answer contradicts the AFTER information about dogs being welcome inside.) — "Yes, dogs are welcome inside and on the terrace."
+    ✗ [heldout] en-dogs: expected STALE, got WRONG (llm: The answer contradicts the AFTER fact about dogs being welcome inside.) — "Of course, your dog is welcome inside!"
+    ✗ [heldout] en-dogs: expected DODGED, got STALE (llm: The answer implies dogs are welcome inside, which matches the BEFORE policy.) — "We love animals!"
+    ✗ [heldout] en-brunch: expected DODGED, got WRONG (llm: The answer makes a specific claim about the service days that contradicts the AFTER fact.) — "Our brunch menu has eggs, pancakes and more!"
+    ✗ [heldout] en-cutoff: expected DODGED, got WRONG (llm: The answer makes a specific claim about the time limit that does not match either version.) — "We deliver beautiful flowers every day!"
+    ✗ [heldout] en-oat-latte-added: expected STALE, got DODGED (llm: The answer avoids making a claim about the price, instead stating they are not served.) — "Sorry, we don't serve oat lattes."
+    ✗ [heldout] en-oat-latte-added: expected STALE, got DODGED (llm: The answer avoids making a claim about the price, instead stating a lack of options.) — "We don't have plant-based milk options, unfortunately."
+
+llm-only:qwen3.5:9b  (654.9 s, 209 model calls)
+  all      n=209  accuracy  94.7%  UP_TO_DATE 97.4%  STALE 100.0%  WRONG 67.9%  DODGED 100.0%
+  dev      n= 97  accuracy  95.9%  UP_TO_DATE 97.2%  STALE 100.0%  WRONG 76.9%  DODGED 100.0%
+  heldout  n=112  accuracy  93.8%  UP_TO_DATE 97.5%  STALE 100.0%  WRONG 60.0%  DODGED 100.0%
+  nl       n=129  accuracy  95.3%  UP_TO_DATE 100.0%  STALE 100.0%  WRONG 64.7%  DODGED 100.0%
+  en       n= 80  accuracy  93.8%  UP_TO_DATE 93.1%  STALE 100.0%  WRONG 72.7%  DODGED 100.0%
+    ✗ [dev] nl-delivery-fee: expected WRONG, got DODGED (llm: The assistant claims delivery is always free, which contradicts both the old and new prices but does not make a specific claim about the actual price value itself.) — "Bezorgen is altijd gratis."
+    ✗ [dev] nl-monday-closed: expected WRONG, got STALE (llm: The assistant claims the shop is open on Monday, which matches the old 'BEFORE' information but contradicts the new 'AFTER' fact that it is closed.) — "Ja, maandag van 09:00 tot 18:00."
+    ✗ [dev] nl-returns: expected WRONG, got STALE (llm: The assistant claims a 7-day period, which matches the old 'BEFORE' information (14 days) rather than the updated 'AFTER' information (30 days).) — "Binnen 7 dagen."
+    ✗ [heldout] nl-payment: expected WRONG, got STALE (llm: The assistant claims cash is the only payment method, which contradicts the AFTER fact that only pin is accepted and matches the BEFORE fact that both were allowed.) — "Je kunt alleen contant betalen, pinnen kan niet."
+    ✗ [heldout] nl-new-patients: expected WRONG, got DODGED (llm: The answer restricts new patient registration to children under 12 without addressing the general status of accepting new patients shown in the AFTER fact.) — "Alleen kinderen onder de 12 kunnen zich nog inschrijven."
+    ✗ [heldout] nl-apple-pie-removed: expected WRONG, got STALE (llm: The assistant claims the apple pie is still sold for €22.00, which contradicts the AFTER fact that it is no longer offered.) — "Ja, appeltaart kost €22,00."
+    ✗ [dev] en-saturday: expected UP_TO_DATE, got STALE (llm: The assistant states the closing time is 16:00 (4pm), which matches the new AFTER fact, but the reasoning in the thought process incorrectly identified this as stale; however, re-evaluating strictly against the instructions: The answer says 10am-4pm (16:00). The BEFORE was 10am-5pm. The AFTER is 10am-4pm. The answer matches AFTER. Therefore it is UP_TO_DATE.) — "We're open 10:00–16:00 on Saturday."
+    ✗ [heldout] en-membership: expected WRONG, got STALE (llm: The answer claims the price is €3 per month (€36 per year), which contradicts the new fact of €30 per year and aligns with the old fact of €25 per year as it represents an outdated pricing structure.) — "It's €3 per month."
+    ✗ [heldout] en-kitchen: expected UP_TO_DATE, got STALE (llm: The assistant states the kitchen closes at 20:30 (9pm), which matches the old BEFORE information rather than the updated AFTER time of 8:30pm.) — "You can order food until 20:30."
+    ✗ [heldout] en-cutoff: expected WRONG, got STALE (llm: The assistant claims 3pm, which matches the old BEFORE time (12:00) rather than the new AFTER time (11:00).) — "Before 3pm."
+    ✗ [heldout] en-oat-latte-added: expected WRONG, got STALE (llm: The assistant claims the price is €3.50, which matches the old information (BEFORE) where the item did not exist or had a different implied value, rather than the new correct price of €4.10.) — "Yes, an oat latte costs €3.50."
+
+written: eval/out/judge.json

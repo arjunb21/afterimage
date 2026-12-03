@@ -33,6 +33,7 @@ const TYPES: Record<string, string> = {
 };
 
 const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+const LOOPBACK_NAMES = new Set(["127.0.0.1", "[::1]", "localhost"]);
 const DAY = 86_400_000;
 
 function sha(s: string): Buffer {
@@ -98,7 +99,13 @@ export async function buildDashboard(app: App, opts: { token?: string | undefine
     reply.header("referrer-policy", "no-referrer");
     reply.header("cache-control", "no-store");
     if (req.method !== "GET" && req.method !== "HEAD") return reply.code(405).send({ error: "read-only" });
-    if (!tokenHash) return;
+    if (!tokenHash) {
+      // No token means loopback only. A web page the operator visits could point its own domain at
+      // 127.0.0.1 (DNS rebinding) and read this dashboard; such requests carry that domain as Host.
+      const hostname = /^(\[[^\]]*\]|[^:]*)(?::\d+)?$/.exec(req.headers.host ?? "")?.[1]?.toLowerCase() ?? "";
+      if (!LOOPBACK_NAMES.has(hostname)) return reply.code(421).type("text/plain").send("Afterimage dashboard: open it at http://127.0.0.1");
+      return;
+    }
     const header = req.headers.authorization?.replace(/^Bearer\s+/i, "");
     const cookie = /(?:^|;\s*)afterimage_token=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
     const query = (req.query as Record<string, string | undefined>).token;

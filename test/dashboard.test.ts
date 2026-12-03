@@ -51,6 +51,16 @@ describe("dashboard server", () => {
     expect((await s.inject({ url: "/fonts/../server.ts" })).statusCode).toBe(404);
   });
 
+  it("without a token, answers only requests addressed to a loopback name (no DNS rebinding)", async () => {
+    const s = await buildDashboard(fakeApp());
+    for (const host of ["127.0.0.1:4300", "localhost:4300", "[::1]:4300", "localhost"]) {
+      expect((await s.inject({ url: "/api/overview", headers: { host } })).statusCode, host).toBe(200);
+    }
+    for (const host of ["evil.example:4300", "127.0.0.1.evil.example", "localhost.evil.example:4300"]) {
+      expect((await s.inject({ url: "/api/overview", headers: { host } })).statusCode, host).toBe(421);
+    }
+  });
+
   it("is read-only", async () => {
     const s = await buildDashboard(fakeApp());
     expect((await s.inject({ method: "POST", url: "/api/overview" })).statusCode).toBe(405);

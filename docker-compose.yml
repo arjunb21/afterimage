@@ -1,0 +1,55 @@
+# Afterimage with Docker Compose. Read docs/DEPLOYMENT.md first.
+#   cp .env.example .env   # then fill in the values
+#   docker compose up -d
+services:
+  afterimage:
+    build: .
+    image: afterimage:local
+    command: ["run"]
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./docker/afterimage.yaml:/config/afterimage.yaml:ro
+      - ./clients:/config/clients:ro
+      - afterimage-data:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    shm_size: 1gb        # Chromium needs more shared memory than Docker's default 64 MB
+    environment:
+      HOME: /tmp         # Chromium writes small caches to $HOME; the root filesystem is read-only
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  dashboard:
+    image: afterimage:local
+    depends_on: [afterimage]
+    command: ["dashboard"]
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./docker/afterimage.yaml:/config/afterimage.yaml:ro
+      - ./clients:/config/clients:ro
+      - afterimage-data:/data
+    ports:
+      # Published on the host's loopback only. Put a TLS reverse proxy in front to reach it remotely.
+      - "127.0.0.1:4300:4300"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Optional: Ollama in a container instead of on the host.
+  #   docker compose --profile ollama up -d
+  #   and set AFTERIMAGE_OLLAMA_URL=http://ollama:11434 in .env
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  afterimage-data:
+  ollama-models:
