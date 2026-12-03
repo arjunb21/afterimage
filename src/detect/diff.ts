@@ -310,3 +310,33 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
   for (const n of news) if (!n.used) out.push(single(n, "added"));
   return out;
 }
+
+export interface RecordFact {
+  factKey: string;
+  entity: string;
+  attribute: string;
+  valueText: string;
+  valueKeys: string[];
+}
+
+/**
+ * The facts on a page right now: every line that holds a value (price, time, period, status...)
+ * plus every keyed record (CSV cell, JSON-LD property, FAQ answer). Used for the version history
+ * and for spot checks of facts that did not change.
+ */
+export function recordFacts(records: ContentRecord[], opts: DetectOptions = {}): RecordFact[] {
+  const out: RecordFact[] = [];
+  for (const p of prepare(records)) {
+    const kinds = new Set(p.keys.filter((k) => !k.startsWith("number:")).map((k) => k.slice(0, k.indexOf(":"))));
+    if (kinds.size === 0 && !p.rec.key) continue;
+    const attribute = p.rec.attribute ?? attributeFor(kinds, p.keys);
+    out.push({
+      factKey: p.fact,
+      entity: entityFor(p, opts, attribute),
+      attribute,
+      valueText: p.rec.text,
+      valueKeys: kinds.size ? p.keys : [`text:${p.masked}`],
+    });
+  }
+  return out;
+}
