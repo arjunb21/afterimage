@@ -29,7 +29,9 @@ services:
     command: ["dashboard"]
     init: true
     restart: unless-stopped
-    env_file: .env
+    # Only the token: the dashboard never sends alerts or asks agents, so it gets no other secret.
+    environment:
+      AFTERIMAGE_DASHBOARD_TOKEN: ${AFTERIMAGE_DASHBOARD_TOKEN:?set AFTERIMAGE_DASHBOARD_TOKEN in .env}
     volumes:
       - ./docker/afterimage.yaml:/config/afterimage.yaml:ro
       - ./clients:/config/clients:ro

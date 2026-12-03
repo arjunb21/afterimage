@@ -29,6 +29,13 @@ beforeAll(async () => {
     } else if (req.url === "/js") res.end(JS_PAGE);
     else if (req.url === "/prices.json") res.end(JSON.stringify([{ n: "Grote taart", p: "24,00" }, { n: "Appeltaart", p: "18,50" }]));
     else if (req.url === "/private") res.end("secret");
+    else if (req.url === "/login") res.end(`<html><body><main><h1>Inloggen</h1><form><input name="u"><input type="password" name="p"><button>Log in</button></form></main></body></html>`);
+    else if (req.url === "/captcha") res.end(`<html><body><main><h1>Even controleren</h1><p>Bevestig dat je een mens bent.</p><div class="g-recaptcha" data-sitekey="x"></div></main></body></html>`);
+    else if (req.url === "/shop-with-login-box") res.end(`<html><body><header><form><input type="password" name="p"></form></header><main><h1>Prijzen</h1>${Array.from({ length: 60 }, (_, i) => `<p>Product ${i}: grote taart nummer ${i} kost €${20 + i},00 uit onze eigen bakkerij.</p>`).join("")}</main></body></html>`);
+    else if (req.url === "/forbidden") {
+      res.statusCode = 403;
+      res.end("no");
+    }
     else if (req.url === "/broken") {
       res.statusCode = 503;
       res.end("down");
@@ -120,5 +127,22 @@ describe("fetcher safety", () => {
   it("caps the size of a response", async () => {
     const f = new Fetcher({ userAgent: "Afterimage/1.0 (+test)", maxBytes: 100 });
     await expect(f.fetch(source("/static"))).rejects.toThrow(/too large/);
+  });
+});
+
+describe("walls on website sources", () => {
+  const fetcher = new Fetcher({ userAgent: "Afterimage/1.0 (+test)" });
+  it("refuses a page that is only a login form, and never stores it", async () => {
+    await expect(fetcher.fetch(source("/login"))).rejects.toThrow(/login/i);
+  });
+  it("refuses a CAPTCHA page", async () => {
+    await expect(fetcher.fetch(source("/captcha"))).rejects.toThrow(/CAPTCHA/);
+  });
+  it("says a 403 needs a login or permission, which it will not work around", async () => {
+    await expect(fetcher.fetch(source("/forbidden"))).rejects.toThrow(/will not work around/);
+  });
+  it("still reads a long page that merely has a login box in its header", async () => {
+    const r = await fetcher.fetch(source("/shop-with-login-box"));
+    expect(String(r.body)).toContain("grote taart nummer 59");
   });
 });

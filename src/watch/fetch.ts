@@ -17,7 +17,8 @@ import { isLocalUrl } from "../config.ts";
 import { assertAuthorized } from "../guard.ts";
 import { newContext } from "../browser.ts";
 import { extractHtml } from "../extract/html.ts";
-import { isExplicitlyPrivate, readCapped, requestAllowed, sameSite } from "../net.ts";
+import { htmlWall } from "../walls.ts";
+import { guardedFetch, isExplicitlyPrivate, privateAllowedFor, readCapped, requestAllowed, sameSite } from "../net.ts";
 
 export class SourceFetchError extends Error {
   override name = "SourceFetchError";
@@ -82,14 +83,14 @@ export class Fetcher {
       // Up to five redirects (RFC 9309), followed by hand and only within the same site. A robots.txt
       // that points elsewhere is treated as unreadable, so nothing is fetched (the careful choice).
       let target = new URL(robotsUrl);
-      let res = await fetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" });
+      let res = await guardedFetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" }, { allowPrivate: privateAllowedFor(url) });
       for (let hop = 0; res.status >= 300 && res.status < 400 && hop < 5; hop++) {
         const location = res.headers.get("location");
         await res.body?.cancel().catch(() => undefined);
         const next = location ? new URL(location, target) : undefined;
         if (!next || !sameSite(url, next)) throw new Error("robots.txt redirects to another site");
         target = next;
-        res = await fetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" });
+        res = await guardedFetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" }, { allowPrivate: privateAllowedFor(url) });
       }
       if (res.status >= 300 && res.status < 400) throw new Error("too many robots.txt redirects");
       if (res.ok) robots = robotsParser(robotsUrl, new TextDecoder().decode(await readCapped(res, 500_000)));
@@ -119,11 +120,15 @@ export class Fetcher {
     for (let hop = 0; hop <= 5; hop++) {
       await this.#politeWait(current);
       try {
-        res = await fetch(current, {
-          headers: { "user-agent": this.#ua, accept: "text/html,application/xhtml+xml,application/json,application/ld+json,text/csv,application/pdf;q=0.9,*/*;q=0.5" },
-          redirect: "manual",
-          signal: AbortSignal.timeout(this.#timeout),
-        });
+        res = await guardedFetch(
+          current,
+          {
+            headers: { "user-agent": this.#ua, accept: "text/html,application/xhtml+xml,application/json,application/ld+json,text/csv,application/pdf;q=0.9,*/*;q=0.5" },
+            redirect: "manual",
+            signal: AbortSignal.timeout(this.#timeout),
+          },
+          { allowPrivate: privateAllowedFor(start) },
+        );
       } catch (e) {
         throw new SourceFetchError(`could not reach ${current.host}: ${(e as Error).message}`);
       }
@@ -144,6 +149,9 @@ export class Fetcher {
     if (!res) throw new SourceFetchError(`too many redirects from ${start.host}`);
     if (!res.ok) {
       await res.body?.cancel().catch(() => undefined);
+      if (res.status === 401 || res.status === 403) {
+        throw new SourceFetchError(`HTTP ${res.status} from ${current.host}: the page needs a login or permission, which Afterimage will not work around; ask the owner for a public page or a test URL`);
+      }
       throw new SourceFetchError(`HTTP ${res.status} from ${current.host}`);
     }
     let buf: Uint8Array;
@@ -191,6 +199,15 @@ export class Fetcher {
    * needed JavaScript is not fetched twice every time.
    */
   async fetch(source: SourceConfig, opts: { preferBrowser?: boolean } = {}): Promise<FetchResult> {
+    const r = await this.#fetchAny(source, opts);
+    if ((source.type === "html" || source.type === "jsonld") && typeof r.body === "string" && /html/i.test(r.contentType || "html")) {
+      const wall = htmlWall(r.body);
+      if (wall) throw new SourceFetchError(`the page shows a ${wall === "CAPTCHA" ? "CAPTCHA" : "login wall"} instead of its content; Afterimage will not work around it, and stores nothing from it`);
+    }
+    return r;
+  }
+
+  async #fetchAny(source: SourceConfig, opts: { preferBrowser?: boolean }): Promise<FetchResult> {
     assertAuthorized(source, "source");
     await this.assertRobotsAllow(source.url);
     const canRender = source.type === "html" || source.type === "jsonld";

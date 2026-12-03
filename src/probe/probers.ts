@@ -20,7 +20,8 @@ import type { AgentConfig, HttpAgentConfig, OpenAiAgentConfig, WidgetAgentConfig
 import { assertAuthorized } from "../guard.ts";
 import { newContext } from "../browser.ts";
 import { Fetcher, guardBrowserContext } from "../watch/fetch.ts";
-import { readCapped, sameSite } from "../net.ts";
+import { guardedFetch, privateAllowedFor, readCapped, sameSite } from "../net.ts";
+import { CAPTCHA_TEXT, LOGIN_TEXT } from "../walls.ts";
 
 export type ProbeStatus = "answered" | "cannot_probe" | "error";
 
@@ -115,13 +116,17 @@ async function postJson(
 async function postJsonInner(url: string, init: { method: string; headers: Record<string, string>; body?: unknown; timeoutMs: number }, answerPath: string, started: number): Promise<ProbeResult> {
   let res: Response;
   try {
-    res = await fetch(url, {
-      method: init.method,
-      headers: init.headers,
-      body: init.method === "GET" || init.body === undefined ? null : JSON.stringify(init.body),
-      redirect: "manual",
-      signal: AbortSignal.timeout(init.timeoutMs),
-    });
+    res = await guardedFetch(
+      url,
+      {
+        method: init.method,
+        headers: init.headers,
+        body: init.method === "GET" || init.body === undefined ? null : JSON.stringify(init.body),
+        redirect: "manual",
+        signal: AbortSignal.timeout(init.timeoutMs),
+      },
+      { allowPrivate: privateAllowedFor(url) },
+    );
   } catch (e) {
     return result("error", started, describeError(e, init.timeoutMs));
   }
@@ -211,8 +216,6 @@ const CAPTCHA_SELECTORS = [
   "#captcha",
   ".captcha",
 ];
-const CAPTCHA_TEXT = /\b(?:captcha|i'?m not a robot|ik ben geen robot|verify (?:that )?you(?:'re| are) (?:a )?human|bevestig dat je een mens bent)\b/i;
-const LOGIN_TEXT = /\b(?:log ?in|sign in|inloggen|aanmelden)\b.{0,40}\b(?:to|om|voor)\b.{0,20}\b(?:continue|chat|verder|chatten|gebruiken|use)\b/i;
 
 /**
  * Whether a CAPTCHA element is an actual challenge a person would have to solve. The reCAPTCHA v3

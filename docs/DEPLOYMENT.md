@@ -32,7 +32,7 @@ The dashboard is published on the host's loopback only: open `http://127.0.0.1:4
 What the compose file does for safety:
 - both containers run as the unprivileged `node` user, with a read-only root filesystem, all Linux capabilities dropped and `no-new-privileges`;
 - the database, snapshots and screenshots live in the `afterimage-data` volume; nothing else is writable;
-- secrets reach the containers only as environment variables from `.env`, which git ignores.
+- secrets reach the containers only as environment variables from `.env`, which git ignores; the dashboard container gets only its token.
 
 Ollama on the host is reached through `host.docker.internal`. To run Ollama in Docker instead: `docker compose --profile ollama up -d`, set `AFTERIMAGE_OLLAMA_URL=http://ollama:11434` in `.env`, and pull the models with `docker compose exec ollama ollama pull gemma4:e2b` (and `qwen3.5:9b`).
 

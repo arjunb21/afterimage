@@ -281,9 +281,10 @@ export async function runQueue(ctx: PipelineContext, client: ClientConfig): Prom
     if (item.changeId === null) continue;
     const next = askedAt + client.schedule.reprobe_stale_every;
     const episode = store.getEpisode(clientId, agent.id, item.changeId);
-    if (bad && item.purpose === "change" && episode !== undefined && episode.closedAt !== null) {
-      // A leftover question about a change the agent was already found to have fixed. Record the
-      // answer as evidence, but only a re-probe or a new change reopens an episode.
+    if (bad && episode !== undefined && episode.closedAt !== null && (item.purpose === "change" || episode.closeReason === "superseded")) {
+      // A leftover question about a change the agent was already found to have fixed, or about a
+      // value the website has since replaced. Record the answer as evidence, but do not reopen:
+      // only a re-probe of a fixed episode, or the newer change itself, opens one.
       continue;
     }
     if (bad) {

@@ -10,7 +10,7 @@ import { closeBrowser } from "./browser.ts";
 import { checkSource } from "./watch/check.ts";
 import { enqueueChange, enqueueReprobes, enqueueSpotChecks, runQueue } from "./probe/pipeline.ts";
 import { alertFromEvent, deliver, formatDuration, formatLocal } from "./report/alerts.ts";
-import { buildDailySummary } from "./report/summary.ts";
+import { manualSummary } from "./report/summary.ts";
 
 const out = (line = "") => process.stdout.write(`${line}\n`);
 
@@ -207,10 +207,10 @@ program
     withApp(async (app) => {
       const now = Date.now();
       for (const client of pickClients(app, clientId)) {
-        const { message } = buildDailySummary(app.store, client, now - 86_400_000, now);
+        const message = manualSummary(app.store, client, now);
         out(`${message.title} — ${client.client.name}`);
         for (const l of message.lines) out(`  ${l}`);
-        if (o.send) await deliver(app.store, client, { ...message, dedupeKey: `summary-manual:${client.client.id}:${now}` }, { env: process.env });
+        if (o.send) await deliver(app.store, client, message, { env: process.env });
       }
     }),
   );
@@ -232,6 +232,9 @@ program
   .description("run the scheduler: watch, probe, alert, summarise (Ctrl+C to stop)")
   .action(() =>
     withApp(async (app) => {
+      if (app.configErrors.length) {
+        throw new Error(`${app.configErrors.length} client file(s) have problems (listed above). Afterimage will not run with a client file it cannot trust: fix them, or move them out of the clients folder. Check with: afterimage validate`);
+      }
       if (!app.clients.length) throw new Error("no valid client files; run: afterimage validate");
       out(`Afterimage running for ${app.clients.map((c) => c.client.id).join(", ")}; checking what is due every ${formatDuration(app.settings.tick)}`);
       let stop = false;

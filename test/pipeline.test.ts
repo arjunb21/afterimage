@@ -111,6 +111,27 @@ describe("running the queue", () => {
     expect(t.store.listEpisodes({ open: true })).toEqual([]);
   });
 
+  it("does not reopen an episode that a newer change superseded, when an old re-probe is still queued", async () => {
+    const t = setup(() => "€24,00");
+    await enqueueChange(t.ctx, client, t.change);
+    for (let i = 0; i < 4; i++) {
+      await runQueue(t.ctx, client);
+      t.tick(20_000);
+    }
+    t.tick(3_600_000);
+    expect(await enqueueReprobes(t.ctx, client)).toBeGreaterThan(0); // re-probes of the first change are queued
+    // The price changes again before those re-probes run.
+    const second = { ...change, oldText: change.newText, newText: "Grote taart €29,00", oldValue: "€27.00", newValue: "€29.00", oldKeys: ["money:27.00"], newKeys: ["money:29.00"], detectedAt: t.at() };
+    await enqueueChange(t.ctx, client, { ...second, id: t.store.saveChange(second) });
+    const firstEpisodes = () => t.store.listEpisodes({}).filter((e) => e.changeId === t.change.id);
+    expect(firstEpisodes().every((e) => e.closeReason === "superseded")).toBe(true);
+    for (let i = 0; i < 12; i++) {
+      await runQueue(t.ctx, client);
+      t.tick(20_000);
+    }
+    expect(firstEpisodes().every((e) => e.closedAt !== null && e.closeReason === "superseded")).toBe(true);
+  });
+
   it("keeps to the daily limit", async () => {
     const t = setup(() => "€27,00");
     await enqueueChange(t.ctx, client, t.change);

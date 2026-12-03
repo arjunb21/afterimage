@@ -102,6 +102,15 @@ export function buildDailySummary(store: Store, client: ClientConfig, from: numb
   };
 }
 
+/**
+ * A summary sent by hand (`afterimage summary --send`): the last 24 hours, under its own kind, so it
+ * never counts as the scheduled daily summary.
+ */
+export function manualSummary(store: Store, client: ClientConfig, now: number): AlertMessage & { dedupeKey: string } {
+  const { message } = buildDailySummary(store, client, now - DAY, now);
+  return { ...message, kind: "summary_manual", dedupeKey: `summary-manual:${client.client.id}:${now}` };
+}
+
 /** Builds today's summary if it is due and not sent yet; the window starts at the previous summary. */
 export function dueSummary(store: Store, client: ClientConfig, now: number): AlertMessage | null {
   const key = summaryDue(client, now);

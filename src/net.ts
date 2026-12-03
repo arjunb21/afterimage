@@ -4,7 +4,8 @@
  * browser) reach into the network it runs on.
  */
 import { lookup } from "node:dns/promises";
-import { BlockList, isIP } from "node:net";
+import { BlockList, isIP, type LookupFunction } from "node:net";
+import { Agent, fetch as undiciFetch, type RequestInit as UndiciInit } from "undici";
 import { isLocalUrl } from "./config.ts";
 
 export class TooLargeError extends Error {
@@ -121,12 +122,68 @@ export async function isPrivateHost(hostname: string): Promise<boolean> {
   return priv;
 }
 
-/** Same site: same host (ignoring "www."), and the same port unless http was upgraded to https. */
+/** Same site: same host (ignoring "www."), the same port unless http was upgraded to https, and never https down to http. */
 export function sameSite(a: URL, b: URL): boolean {
   const host = (u: URL) => u.hostname.toLowerCase().replace(/^www\./, "");
   if (host(a) !== host(b)) return false;
+  if (a.protocol === "https:" && b.protocol === "http:") return false;
   if (a.port === b.port) return true;
   return a.protocol === "http:" && b.protocol === "https:" && b.port === "";
+}
+
+type Resolve = (host: string) => Promise<{ address: string; family: number }[]>;
+
+/**
+ * A DNS lookup for outgoing connections that refuses private, loopback and link-local addresses.
+ * It runs when the connection is made, on the very address that is connected to, so a resolver
+ * that answers "public" first and "private" a moment later (DNS rebinding) cannot get through.
+ */
+export function makeSafeLookup(resolve: Resolve = (h) => lookup(h, { all: true })): LookupFunction {
+  return ((hostname: string, options: { all?: boolean }, callback: (err: Error | null, address?: unknown, family?: number) => void) => {
+    resolve(hostname).then(
+      (addrs) => {
+        const bad = addrs.length === 0 ? undefined : addrs.find((a) => isPrivateIp(a.address));
+        if (addrs.length === 0 || bad) {
+          const e = Object.assign(new Error(`${hostname} resolves to a private address${bad ? ` (${bad.address})` : ""}; Afterimage only reaches public sites unless the authorized URL is itself private`), { code: "EPRIVATE" });
+          return callback(e);
+        }
+        if (options?.all) return callback(null, addrs.map((a) => ({ address: a.address, family: a.family })));
+        callback(null, addrs[0]!.address, addrs[0]!.family);
+      },
+      (e: Error) => callback(e),
+    );
+  }) as LookupFunction;
+}
+
+let publicOnly: Agent | undefined;
+let anyAddress: Agent | undefined;
+
+/**
+ * fetch() for every request Afterimage makes to a watched site or an agent. Unless the authorized
+ * URL is itself private (the demo world, an intranet the operator chose), the address is checked at
+ * connect time and private addresses are refused.
+ */
+export async function guardedFetch(url: string | URL, init: UndiciInit, o: { allowPrivate: boolean }): Promise<Response> {
+  const u = new URL(url);
+  const host = u.hostname.replace(/^\[|\]$/g, "");
+  if (!o.allowPrivate && isIP(host) && isPrivateIp(host)) {
+    throw Object.assign(new Error(`${host} is a private address; Afterimage only reaches public sites unless the authorized URL is itself private`), { code: "EPRIVATE" });
+  }
+  const dispatcher = o.allowPrivate ? (anyAddress ??= new Agent()) : (publicOnly ??= new Agent({ connect: { lookup: makeSafeLookup() } }));
+  try {
+    return (await undiciFetch(u, { ...init, dispatcher })) as unknown as Response;
+  } catch (e) {
+    // undici wraps connection errors as "fetch failed"; surface the reason (such as a private address).
+    const cause = (e as { cause?: Error }).cause;
+    if (cause && (cause as { code?: string }).code === "EPRIVATE") throw cause;
+    throw e;
+  }
+}
+
+/** Whether requests for this authorized URL may go to private addresses: only if it is private itself. */
+export function privateAllowedFor(authorized: string | URL): boolean {
+  const u = new URL(authorized);
+  return isExplicitlyPrivate(u.hostname) || isLocalUrl(u.href);
 }
 
 /**

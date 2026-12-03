@@ -163,10 +163,13 @@ async function runOnce(mode: string, rep: number) {
     const verdictMix = (rows: ProbeOut[]) => Object.fromEntries(["UP_TO_DATE", "STALE", "WRONG", "DODGED", null].map((v) => [v ?? "failed", rows.filter((r) => r.verdict === v).length]));
     const result = {
       mode, rep, models: m, changesFound, changesExpected: SCENARIOS.length,
-      caught: stalePairs.filter((p) => p.flagged).length, stalePairs: stalePairs.length,
-      falseAlarms: currentPairs.filter((p) => p.flagged).length, currentPairs: currentPairs.length,
-      widgetsFixed: widgetEps.filter((e) => e.closedAt !== null && e.closeReason === "fixed").length, widgetEpisodes: widgetEps.length,
-      faqsWronglyClosed: faqEps.filter((e) => e.closedAt !== null).length, faqEpisodes: faqEps.length,
+      // Denominators are what the world says should happen (7 changes, 2 stale agents and 1 current
+      // agent per change), not what Afterimage happened to find, so a missed change or a missed
+      // stale agent shows up as a lower score instead of a smaller denominator.
+      caught: stalePairs.filter((p) => p.flagged).length, stalePairs: 2 * SCENARIOS.length, stalePairsFromFoundChanges: stalePairs.length,
+      falseAlarms: currentPairs.filter((p) => p.flagged).length, currentPairs: SCENARIOS.length, currentPairsFromFoundChanges: currentPairs.length,
+      widgetsFixed: widgetEps.filter((e) => e.closedAt !== null && e.closeReason === "fixed").length, widgetEpisodes: SCENARIOS.length, widgetEpisodesOpened: widgetEps.length,
+      faqsWronglyClosed: faqEps.filter((e) => e.closedAt !== null).length, faqEpisodes: SCENARIOS.length, faqEpisodesOpened: faqEps.length,
       probes: probes.length,
       verdictsOnStaleAgents: verdictMix(firstPhase.filter((p) => p.expectedStale)),
       verdictsOnCurrentAgents: verdictMix(firstPhase.filter((p) => !p.expectedStale)),

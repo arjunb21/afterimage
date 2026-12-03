@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Store } from "../src/store/store.ts";
 import { parseClientConfig } from "../src/config.ts";
-import { buildDailySummary, dueSummary, summaryDue } from "../src/report/summary.ts";
+import { buildDailySummary, dueSummary, manualSummary, summaryDue } from "../src/report/summary.ts";
 
 const client = parseClientConfig(
   `client: { id: zoet, name: Bakkerij Zoet, timezone: Europe/Amsterdam }
@@ -57,5 +57,13 @@ describe("daily summary", () => {
     store.claimAlert("zoet", "summary", msg.dedupeKey, t0 + 2 * H, msg.title);
     expect(dueSummary(store, client, t0 + 5 * H)).toBeNull();
     expect(dueSummary(store, client, t0 + 25 * H)?.dedupeKey).toBe("summary:zoet:2026-12-04");
+  });
+
+  it("still sends the scheduled summary after someone sent one by hand earlier that day", () => {
+    const store = Store.open(":memory:");
+    const manual = manualSummary(store, client, t0 + H);
+    expect(manual.kind).not.toBe("summary");
+    store.claimAlert("zoet", manual.kind, manual.dedupeKey, t0 + H, manual.title);
+    expect(dueSummary(store, client, t0 + 2 * H)?.dedupeKey).toBe("summary:zoet:2026-12-03");
   });
 });

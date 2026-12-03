@@ -28,3 +28,41 @@ describe("readCapped", () => {
     expect(new TextDecoder().decode(r)).toBe("hello");
   });
 });
+
+describe("guarded fetch: checks the address when it connects", () => {
+  it("refuses a public-looking name that resolves to a private address (DNS rebinding)", async () => {
+    const { makeSafeLookup } = await import("../src/net.ts");
+    const lookup = makeSafeLookup(async () => [{ address: "127.0.0.1", family: 4 }]);
+    const err = await new Promise<Error | null>((resolve) => lookup("shop.example.com", {}, (e) => resolve(e)));
+    expect(err?.message).toMatch(/private address/);
+  });
+
+  it("passes public addresses through", async () => {
+    const { makeSafeLookup } = await import("../src/net.ts");
+    const lookup = makeSafeLookup(async () => [{ address: "93.184.215.14", family: 4 }]);
+    const got = await new Promise<string>((resolve, reject) => lookup("shop.example.com", { all: true }, (e, a) => (e ? reject(e) : resolve(JSON.stringify(a)))));
+    expect(got).toContain("93.184.215.14");
+  });
+
+  it("refuses a private IP literal unless the authorized site is itself private", async () => {
+    const { guardedFetch } = await import("../src/net.ts");
+    const { createServer } = await import("node:http");
+    const server = createServer((_q, r) => r.end("internal")).listen(0, "127.0.0.1");
+    await new Promise((r) => server.once("listening", r));
+    const url = `http://127.0.0.1:${(server.address() as { port: number }).port}/`;
+    try {
+      await expect(guardedFetch(url, {}, { allowPrivate: false })).rejects.toThrow(/private address/);
+      expect(await (await guardedFetch(url, {}, { allowPrivate: true })).text()).toBe("internal");
+    } finally {
+      server.close();
+    }
+  });
+});
+
+describe("same site", () => {
+  it("does not allow a downgrade from https to http", async () => {
+    const { sameSite } = await import("../src/net.ts");
+    expect(sameSite(new URL("https://shop.example/"), new URL("http://shop.example/"))).toBe(false);
+    expect(sameSite(new URL("http://shop.example/"), new URL("https://shop.example/"))).toBe(true);
+  });
+});
