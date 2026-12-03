@@ -62,10 +62,16 @@ export function meaningfulKeys(text: string): string[] {
   return valueKeys(extractValues(maskNoise(text)));
 }
 
+/**
+ * A stable name for the fact a record states: its heading, its row label and its words with the
+ * values masked. Weekdays are kept, so "Maandag 09:00-17:00" and "Dinsdag 09:00-17:00" stay two
+ * facts instead of one.
+ */
 export function factKeyOf(rec: ContentRecord): string {
   if (rec.key) return rec.key;
   const masked = maskNoise(rec.text);
-  return `${norm(rec.context)}|${maskValues(masked)}`;
+  const values = extractValues(masked).filter((v) => v.kind !== "weekday");
+  return `${norm(rec.context)}|${norm(rec.entity)}|${maskValues(masked, values)}`;
 }
 
 function prepare(records: ContentRecord[]): Prepared[] {
@@ -241,13 +247,15 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
   pairUp((o, n) => o.masked === n.masked, false);
   // Same stable key (CSV cell, JSON-LD property, definition term).
   pairUp((o, n) => !!o.rec.key && o.rec.key === n.rec.key, true);
-  // Same template: same words, different values.
+  // Same fact: same heading, row label and words, different values.
   pairUp((o, n) => !o.rec.key && !n.rec.key && o.fact === n.fact, true);
-  pairUp((o, n) => !o.rec.key && !n.rec.key && o.template === n.template, true);
   // Same row label under the same heading (a table row "Zondag | Gesloten" → "Zondag | 10:00 - 14:00").
+  // Before the template stage: rows of different days share a template once values are masked.
   pairUp((o, n) => !!o.rec.entity && norm(o.rec.entity) === norm(n.rec.entity) && norm(o.rec.context) === norm(n.rec.context), true);
   // Same label before a colon ("Sunday: closed" → "Sunday: 12pm–5pm").
   pairUp((o, n) => !o.rec.key && !n.rec.key && labelOf(o.rec.text) !== undefined && labelOf(o.rec.text) === labelOf(n.rec.text) && norm(o.rec.context) === norm(n.rec.context), true);
+  // Same template: same words, different values.
+  pairUp((o, n) => !o.rec.key && !n.rec.key && o.template === n.template, true);
   // Similar wording, preferring the same heading.
   const remainingOld = olds.filter((o) => !o.used);
   const candidates: [number, Prepared, Prepared][] = [];

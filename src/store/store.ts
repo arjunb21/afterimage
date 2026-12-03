@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS changes (
   entity TEXT NOT NULL, attribute TEXT NOT NULL, old_text TEXT, new_text TEXT, old_value TEXT NOT NULL, new_value TEXT NOT NULL,
   old_keys TEXT NOT NULL, new_keys TEXT NOT NULL, fact_key TEXT NOT NULL, context TEXT,
   meaningful INTEGER NOT NULL, reason TEXT NOT NULL, method TEXT NOT NULL,
-  detected_at INTEGER NOT NULL, previous_fetch_at INTEGER, snapshot_id INTEGER
+  detected_at INTEGER NOT NULL, previous_fetch_at INTEGER, snapshot_id INTEGER, queued_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS changes_by_client ON changes (client_id, detected_at);
 
@@ -248,6 +248,11 @@ export class Store {
     const db = new DatabaseSync(path);
     db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
     db.exec(SCHEMA);
+    // Columns added after the first schema; older databases get them here.
+    for (const [table, column, type] of [["changes", "queued_at", "INTEGER"], ["episodes", "close_reason", "TEXT"]] as const) {
+      const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+      if (!cols.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+    }
     db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?)").run(String(SCHEMA_VERSION));
     return new Store(db);
   }
@@ -267,8 +272,13 @@ export class Store {
     return { changes: Number(r.changes), id: Number(r.lastInsertRowid) };
   }
 
+  #depth = 0;
+
+  /** Runs `fn` atomically. Nested calls join the outer transaction. */
   transaction<T>(fn: () => T): T {
+    if (this.#depth > 0) return fn();
     this.db.exec("BEGIN");
+    this.#depth++;
     try {
       const out = fn();
       this.db.exec("COMMIT");
@@ -276,6 +286,8 @@ export class Store {
     } catch (e) {
       this.db.exec("ROLLBACK");
       throw e;
+    } finally {
+      this.#depth--;
     }
   }
 
@@ -452,6 +464,15 @@ export class Store {
       previousFetchAt: num(r.previous_fetch_at),
       snapshotId: num(r.snapshot_id),
     };
+  }
+
+  /** Meaningful changes whose questions have not been queued yet (also after a crash). */
+  pendingChanges(clientId: string): ChangeRow[] {
+    return this.#all("SELECT * FROM changes WHERE client_id = ? AND meaningful = 1 AND queued_at IS NULL ORDER BY id", clientId).map((r) => this.#change(r));
+  }
+
+  markChangeQueued(id: number, at: number): void {
+    this.#run("UPDATE changes SET queued_at = ? WHERE id = ?", at, id);
   }
 
   getChange(id: number): ChangeRow | undefined {

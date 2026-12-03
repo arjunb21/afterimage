@@ -280,6 +280,12 @@ export async function runQueue(ctx: PipelineContext, client: ClientConfig): Prom
     }
     if (item.changeId === null) continue;
     const next = askedAt + client.schedule.reprobe_stale_every;
+    const episode = store.getEpisode(clientId, agent.id, item.changeId);
+    if (bad && item.purpose === "change" && episode !== undefined && episode.closedAt !== null) {
+      // A leftover question about a change the agent was already found to have fixed. Record the
+      // answer as evidence, but only a re-probe or a new change reopens an episode.
+      continue;
+    }
     if (bad) {
       if (store.recordStale(clientId, agent.id, item.changeId, verdict, askedAt, next)) events.push({ ...base, kind: "stale_opened", verdict, reason: judgement.reason });
     } else if (item.purpose === "reprobe") {

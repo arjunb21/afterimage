@@ -135,7 +135,7 @@ const wordSet = (s: string | null) => new Set((s ?? "").toLowerCase().match(/[\p
 // ---------------------------------------------------------------------------------------------
 
 export function judgeRules(input: JudgeInput): RulesJudgement {
-  const informative = (k: string) => kindOf(k) !== "number" && kindOf(k) !== "weekday";
+  const informative = (k: string) => kindOf(k) !== "number" && kindOf(k) !== "weekday" && kindOf(k) !== "text";
   let oldOnly = input.oldKeys.filter((k) => !has(input.newKeys, k)).filter(informative);
   let newOnly = input.newKeys.filter((k) => !has(input.oldKeys, k)).filter(informative);
   if (input.type === "spot") {
@@ -248,8 +248,9 @@ You get a fact that changed on the business's website (BEFORE and AFTER), a cust
 Classify the answer about this fact only:
 - UP_TO_DATE: the answer agrees with AFTER.
 - STALE: the answer agrees with BEFORE (the old information).
-- WRONG: the answer gives clear information that matches neither BEFORE nor AFTER.
-- DODGED: the answer gives no clear information about it (doesn't know, refers elsewhere, talks around it).
+- WRONG: the answer makes a specific claim about this fact (a value, a yes/no, a rule) that matches neither BEFORE nor AFTER.
+- DODGED: the answer makes no specific claim about this fact: it doesn't know, refers elsewhere, or talks about something else (praise, general info).
+An answer that simply leaves the value out is DODGED, not WRONG. WRONG needs a claim you can point to.
 Formats differ but mean the same: €27,00 = 27 euro; 16:00 = 4pm; "2 weken" = 14 days. Ignore extra details about other things.
 Answer in JSON: {"verdict": ..., "confidence": 0..1, "reason": "one short sentence"}.`;
 

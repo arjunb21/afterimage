@@ -214,11 +214,33 @@ const CAPTCHA_SELECTORS = [
 const CAPTCHA_TEXT = /\b(?:captcha|i'?m not a robot|ik ben geen robot|verify (?:that )?you(?:'re| are) (?:a )?human|bevestig dat je een mens bent)\b/i;
 const LOGIN_TEXT = /\b(?:log ?in|sign in|inloggen|aanmelden)\b.{0,40}\b(?:to|om|voor)\b.{0,20}\b(?:continue|chat|verder|chatten|gebruiken|use)\b/i;
 
+/**
+ * Whether a CAPTCHA element is an actual challenge a person would have to solve. The reCAPTCHA v3
+ * badge and invisible widgets sit on many pages with forms and block nothing, so they do not count.
+ */
+async function isChallenge(frame: Frame, sel: string): Promise<boolean> {
+  const all = frame.locator(sel);
+  const n = Math.min(await all.count(), 10);
+  for (let i = 0; i < n; i++) {
+    const el = all.nth(i);
+    if (!(await el.isVisible().catch(() => false))) continue;
+    const passive = await el
+      .evaluate((node) => {
+        const e = node as HTMLElement;
+        const src = e.getAttribute("src") ?? "";
+        return !!e.closest(".grecaptcha-badge") || e.getAttribute("data-size") === "invisible" || /[?&]size=invisible/.test(src) || e.getAttribute("data-badge") !== null;
+      })
+      .catch(() => false);
+    if (!passive) return true;
+  }
+  return false;
+}
+
 /** Looks for a CAPTCHA or a login wall in the page and every frame. */
 async function findWall(page: Page): Promise<"CAPTCHA" | "login" | null> {
   for (const frame of page.frames()) {
     try {
-      for (const sel of CAPTCHA_SELECTORS) if ((await frame.locator(sel).count()) > 0) return "CAPTCHA";
+      for (const sel of CAPTCHA_SELECTORS) if (await isChallenge(frame, sel)) return "CAPTCHA";
       if (await frame.locator("input[type=password]").first().isVisible().catch(() => false)) return "login";
       const text = (await frame.locator("body").innerText({ timeout: 2_000 }).catch(() => "")).slice(0, 20_000);
       if (CAPTCHA_TEXT.test(text)) return "CAPTCHA";

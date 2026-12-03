@@ -101,7 +101,8 @@ export function parseAmount(raw: string): number | undefined {
     // "1,250" with a group of exactly three digits is a thousands separator; "24,50" is a decimal.
     s = /^\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
   } else if (lastDot >= 0) {
-    if (/^\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, "");
+    // "1.250" is Dutch for 1250 (amounts never have three decimals); "24.50" is a decimal.
+    if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   }
   const n = Number(s);
   return Number.isFinite(n) ? n : undefined;

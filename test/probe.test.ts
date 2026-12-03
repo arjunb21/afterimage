@@ -34,7 +34,12 @@ document.querySelector('form').onsubmit = (e) => { e.preventDefault();
 </script></body></html>`;
 
 const IFRAME_HOST = `<!doctype html><html><body><h1>Fietsen</h1><iframe id="chat" src="/iframe-chat"></iframe></body></html>`;
-const CAPTCHA = `<!doctype html><html><body><div class="g-recaptcha" data-sitekey="x"></div><input class="q"><div class="reply"></div></body></html>`;
+const CAPTCHA = `<!doctype html><html><body><div class="g-recaptcha" data-sitekey="x"><iframe title="reCAPTCHA" src="/recaptcha/anchor?k=x" width="304" height="78"></iframe></div><input class="q"><div class="reply"></div></body></html>`;
+// A reCAPTCHA v3 badge sits on the page but blocks nothing: the chat must still be probed.
+const BADGE = `<!doctype html><html><body><div class="grecaptcha-badge" data-style="bottomright" style="width:256px;height:60px"><iframe title="reCAPTCHA" src="/recaptcha/anchor?k=x&size=invisible" width="256" height="60"></iframe></div>
+<div class="log"></div><form><input class="q"><button>Send</button></form><script>
+document.querySelector('form').onsubmit = (e) => { e.preventDefault(); const m = document.createElement('p'); m.className = 'reply'; m.textContent = 'Open until 17:00.'; document.querySelector('.log').appendChild(m); };
+</script></body></html>`;
 const LOGIN = `<!doctype html><html><body><h2>Log in om verder te chatten</h2><input type="email"><input type="password"><input class="q"><div class="reply"></div></body></html>`;
 const SILENT = `<!doctype html><html><body><input class="q"><button class="send">Go</button></body></html>`;
 
@@ -68,7 +73,7 @@ beforeAll(async () => {
         const b = JSON.parse(body) as { model: string; messages: { content: string }[] };
         return send(200, { choices: [{ message: { role: "assistant", content: `(${b.model}) ${b.messages.at(-1)!.content}` } }] });
       }
-      const pages: Record<string, string> = { "/shadow": SHADOW_WIDGET, "/iframe": IFRAME_HOST, "/iframe-chat": IFRAME_CHAT, "/captcha": CAPTCHA, "/login": LOGIN, "/silent": SILENT, "/blocked": SILENT };
+      const pages: Record<string, string> = { "/shadow": SHADOW_WIDGET, "/iframe": IFRAME_HOST, "/iframe-chat": IFRAME_CHAT, "/captcha": CAPTCHA, "/badge": BADGE, "/recaptcha/anchor?k=x": "<html><body>challenge</body></html>", "/recaptcha/anchor?k=x&size=invisible": "<html><body></body></html>", "/login": LOGIN, "/silent": SILENT, "/blocked": SILENT };
       if (pages[req.url ?? ""]) return send(200, pages[req.url ?? ""], "text/html");
       send(404, {});
     });
@@ -163,6 +168,11 @@ describe("web widget prober", () => {
     expect(r.status).toBe("cannot_probe");
     expect(r.reason).toMatch(/CAPTCHA/i);
     expect(r.screenshot && existsSync(r.screenshot)).toBe(true);
+  }, 20_000);
+
+  it("ignores an invisible reCAPTCHA badge that blocks nothing", async () => {
+    const r = await ask(widget("/badge", { selectors: { input: ".q", reply: ".reply" } }), "Until when are you open?");
+    expect(r).toMatchObject({ status: "answered", answer: "Open until 17:00." });
   }, 20_000);
 
   it("never tries to log in", async () => {

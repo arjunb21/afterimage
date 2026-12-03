@@ -17,7 +17,7 @@ import { isLocalUrl } from "../config.ts";
 import { assertAuthorized } from "../guard.ts";
 import { newContext } from "../browser.ts";
 import { extractHtml } from "../extract/html.ts";
-import { isPrivateHost, readCapped, requestAllowed, sameSite } from "../net.ts";
+import { isExplicitlyPrivate, readCapped, requestAllowed, sameSite } from "../net.ts";
 
 export class SourceFetchError extends Error {
   override name = "SourceFetchError";
@@ -79,7 +79,19 @@ export class Fetcher {
     let robots: Robots | "deny-all" | "allow-all";
     try {
       await this.#politeWait(url);
-      const res = await fetch(robotsUrl, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "follow" });
+      // Up to five redirects (RFC 9309), followed by hand and only within the same site. A robots.txt
+      // that points elsewhere is treated as unreadable, so nothing is fetched (the careful choice).
+      let target = new URL(robotsUrl);
+      let res = await fetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" });
+      for (let hop = 0; res.status >= 300 && res.status < 400 && hop < 5; hop++) {
+        const location = res.headers.get("location");
+        await res.body?.cancel().catch(() => undefined);
+        const next = location ? new URL(location, target) : undefined;
+        if (!next || !sameSite(url, next)) throw new Error("robots.txt redirects to another site");
+        target = next;
+        res = await fetch(target, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "manual" });
+      }
+      if (res.status >= 300 && res.status < 400) throw new Error("too many robots.txt redirects");
       if (res.ok) robots = robotsParser(robotsUrl, new TextDecoder().decode(await readCapped(res, 500_000)));
       else if (res.status >= 500 || res.status === 429) robots = "deny-all";
       else robots = "allow-all"; // 4xx: no robots.txt, everything allowed
@@ -94,7 +106,7 @@ export class Fetcher {
     const url = new URL(rawUrl);
     const robots = await this.#robotsFor(url);
     if (robots === "allow-all") return;
-    if (robots === "deny-all") throw new SourceFetchError(`robots.txt of ${url.origin} could not be read (server error); not fetching, as RFC 9309 requires`);
+    if (robots === "deny-all") throw new SourceFetchError(`robots.txt of ${url.origin} could not be read (server error, or a redirect off the site); not fetching, as RFC 9309 requires`);
     if (robots.isAllowed(url.href, this.#ua) === false) throw new SourceFetchError(`robots.txt of ${url.origin} disallows ${url.pathname} for Afterimage`);
   }
 
@@ -203,7 +215,7 @@ export class Fetcher {
  */
 export async function guardBrowserContext(ctx: BrowserContext, authorizedUrl: string): Promise<void> {
   const authorized = new URL(authorizedUrl);
-  const authorizedIsPrivate = await isPrivateHost(authorized.hostname);
+  const authorizedIsPrivate = isExplicitlyPrivate(authorized.hostname);
   let first = true;
   ctx.on("page", (p) => {
     if (first) first = false;

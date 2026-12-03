@@ -92,20 +92,26 @@ export async function checkSource(ctx: WatchContext, client: ClientConfig, sourc
     return { ...base, status: "unchanged", render: fetched.render };
   }
 
-  const snapshotId = store.saveSnapshot({ clientId, sourceId: source.id, fetchedAt: at, hash, render: fetched.render, records });
   const facts = recordFacts(records, { defaultEntity });
 
   if (!prev) {
-    store.syncFacts(clientId, source.id, facts, at, snapshotId);
-    store.markSourceSuccess(clientId, source.id, at, fetched.render);
+    store.transaction(() => {
+      const snapshotId = store.saveSnapshot({ clientId, sourceId: source.id, fetchedAt: at, hash, render: fetched.render, records });
+      store.syncFacts(clientId, source.id, facts, at, snapshotId);
+      store.markSourceSuccess(clientId, source.id, at, fetched.render);
+    });
     return { ...base, status: "baseline", render: fetched.render };
   }
 
+  // The slow part (the model names each change) runs before anything is written. Then the new
+  // snapshot, the changes and the facts are saved in one transaction: if the process dies halfway,
+  // nothing is saved, and the next check finds the same change again instead of losing it.
   const candidates = detectChanges(prev.records, records, { defaultEntity });
   const refined = await refineChanges(candidates, { llm: ctx.llm, model: ctx.extractionModel, business: client.client.name });
   const previousFetchAt = state?.lastSuccessAt ?? prev.fetchedAt;
   const saved: ChangeRow[] = [];
   store.transaction(() => {
+    const snapshotId = store.saveSnapshot({ clientId, sourceId: source.id, fetchedAt: at, hash, render: fetched.render, records });
     for (const c of refined) {
       const input = {
         clientId,
@@ -131,9 +137,9 @@ export async function checkSource(ctx: WatchContext, client: ClientConfig, sourc
       const id = store.saveChange(input);
       if (c.meaningful) saved.push({ ...input, id });
     }
+    store.syncFacts(clientId, source.id, facts, at, snapshotId);
+    store.markSourceSuccess(clientId, source.id, at, fetched.render);
   });
-  store.syncFacts(clientId, source.id, facts, at, snapshotId);
-  store.markSourceSuccess(clientId, source.id, at, fetched.render);
   return {
     ...base,
     status: saved.length ? "changed" : "unchanged",

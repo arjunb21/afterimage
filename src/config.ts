@@ -72,7 +72,7 @@ export function isLocalUrl(url: string): boolean {
   );
 }
 
-const SECRET_KEY = /(pass(word)?|secret|token|api[_-]?key|apikey|authorization|bearer|credential|cookie)/i;
+const SECRET_KEY = /(pass(word)?|secret|token|api[_-]?key|apikey|authorization|bearer|credential|cookie|(?:^|[_-])key$|(?:^|[_-])auth(?:$|[_-]))/i;
 const SECRET_VALUE = [
   /hooks\.slack\.com\//i,
   /webhook\.office\.com\//i,
@@ -81,6 +81,7 @@ const SECRET_VALUE = [
   /discord(app)?\.com\/api\/webhooks/i,
   /^https?:\/\/[^/\s:@]+:[^/\s@]+@/i, // user:password@host
   /^(sk|pk|rk)[-_](live|test|proj)?[-_]?[A-Za-z0-9]{8,}/,
+  /^https?:\/\/[^\s]*[?&](?:api[_-]?key|key|token|access[_-]?token|secret|sig|signature|auth|password)=[^&\s]+/i, // credentials in a query string
 ];
 
 /** Walks the raw YAML and reports anything that looks like a secret written into the file. */

@@ -93,6 +93,17 @@ export function isPrivateIp(ip: string): boolean {
 const cache = new Map<string, { at: number; priv: boolean }>();
 
 /** True if a hostname is, or resolves to, a private/loopback/link-local address. */
+/**
+ * Whether an authorized URL's host is private by its name alone (an IP literal in a private range,
+ * localhost, *.localhost, *.local, *.internal, *.test). Decided without DNS, so a failing or hostile
+ * resolver can never widen what a page loaded for a public site may reach.
+ */
+export function isExplicitlyPrivate(hostname: string): boolean {
+  const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (isIP(host)) return isPrivateIp(host);
+  return host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || host.endsWith(".test");
+}
+
 export async function isPrivateHost(hostname: string): Promise<boolean> {
   const host = hostname.replace(/^\[|\]$/g, "").toLowerCase();
   if (isIP(host)) return isPrivateIp(host);
@@ -104,7 +115,7 @@ export async function isPrivateHost(hostname: string): Promise<boolean> {
     const addrs = await lookup(host, { all: true });
     priv = addrs.length === 0 || addrs.some((a) => isPrivateIp(a.address));
   } catch {
-    priv = true; // cannot resolve: treat as unsafe
+    return true; // cannot resolve: treat as unsafe, and do not cache a passing DNS failure
   }
   cache.set(host, { at: Date.now(), priv });
   return priv;
