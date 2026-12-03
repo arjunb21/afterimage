@@ -33,7 +33,7 @@ Notes for whoever resumes:
 - [ ] Question generation (Dutch + English), LLM with template fallback
 - [ ] Probe adapters: web widget (iframe, shadow DOM), HTTP/JSON, OpenAI-compatible
 - [ ] Authorization checks, rate limits, CAPTCHA/login detection ("can't probe automatically")
-- [x] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
+- [ ] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
 - [ ] Eval: 200+ labelled Q/A pairs; accuracy per verdict for gemma4:e2b and qwen3.5:9b
 - [ ] Security review + code review of Phase 2, findings fixed
 
