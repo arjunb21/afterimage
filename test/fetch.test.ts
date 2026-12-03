@@ -22,7 +22,11 @@ beforeAll(async () => {
       robotsHits++;
       res.end("User-agent: *\nDisallow: /private\n");
     } else if (req.url === "/static") res.end(STATIC);
-    else if (req.url === "/js") res.end(JS_PAGE);
+    else if (req.url === "/moved") {
+      res.statusCode = 301;
+      res.setHeader("location", "/static");
+      res.end();
+    } else if (req.url === "/js") res.end(JS_PAGE);
     else if (req.url === "/prices.json") res.end(JSON.stringify([{ n: "Grote taart", p: "24,00" }, { n: "Appeltaart", p: "18,50" }]));
     else if (req.url === "/private") res.end("secret");
     else if (req.url === "/broken") {
@@ -86,5 +90,35 @@ describe("fetcher", () => {
   it("stays with plain fetch in auto mode when the page does not need JavaScript", async () => {
     const r = await fetcher.fetch(source("/static", { render: "auto" }));
     expect(r.render).toBe("fetch");
+  });
+});
+
+describe("fetcher safety", () => {
+  it("refuses a redirect to another site", async () => {
+    const other = createServer((_req, res) => res.end("<p>elsewhere €1</p>"));
+    await new Promise<void>((r) => other.listen(0, "127.0.0.1", r));
+    const otherUrl = `http://localhost:${(other.address() as AddressInfo).port}/x`;
+    const redirector = createServer((req, res) => {
+      if (req.url === "/robots.txt") return res.end("");
+      res.statusCode = 302;
+      res.setHeader("location", otherUrl);
+      res.end();
+    });
+    await new Promise<void>((r) => redirector.listen(0, "127.0.0.1", r));
+    const f = new Fetcher({ userAgent: "Afterimage/1.0 (+test)" });
+    const src = { ...source("/"), url: `http://127.0.0.1:${(redirector.address() as AddressInfo).port}/start` };
+    await expect(f.fetch(src)).rejects.toThrow(/redirected to another site/);
+    other.close();
+    redirector.close();
+  });
+
+  it("follows a redirect within the same site", async () => {
+    const r = await new Fetcher({ userAgent: "Afterimage/1.0 (+test)" }).fetch(source("/moved"));
+    expect(String(r.body)).toContain("Grote taart");
+  });
+
+  it("caps the size of a response", async () => {
+    const f = new Fetcher({ userAgent: "Afterimage/1.0 (+test)", maxBytes: 100 });
+    await expect(f.fetch(source("/static"))).rejects.toThrow(/too large/);
   });
 });

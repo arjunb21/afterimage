@@ -11,11 +11,13 @@
  *   loading placeholders or an empty app shell.
  */
 import robotsParser from "robots-parser";
+import type { Page } from "playwright";
 import type { SourceConfig } from "../config.ts";
 import { isLocalUrl } from "../config.ts";
 import { assertAuthorized } from "../guard.ts";
 import { newContext } from "../browser.ts";
 import { extractHtml } from "../extract/html.ts";
+import { isPrivateHost, readCapped, requestAllowed, sameSite } from "../net.ts";
 
 export class SourceFetchError extends Error {
   override name = "SourceFetchError";
@@ -77,8 +79,8 @@ export class Fetcher {
     let robots: Robots | "deny-all" | "allow-all";
     try {
       await this.#politeWait(url);
-      const res = await fetch(robotsUrl, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000) });
-      if (res.ok) robots = robotsParser(robotsUrl, (await res.text()).slice(0, 500_000));
+      const res = await fetch(robotsUrl, { headers: { "user-agent": this.#ua }, signal: AbortSignal.timeout(10_000), redirect: "follow" });
+      if (res.ok) robots = robotsParser(robotsUrl, new TextDecoder().decode(await readCapped(res, 500_000)));
       else if (res.status >= 500 || res.status === 429) robots = "deny-all";
       else robots = "allow-all"; // 4xx: no robots.txt, everything allowed
     } catch {
@@ -97,38 +99,62 @@ export class Fetcher {
   }
 
   async #plain(url: string): Promise<{ body: string | Uint8Array; contentType: string; finalUrl: string }> {
-    await this.#politeWait(new URL(url));
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        headers: { "user-agent": this.#ua, accept: "text/html,application/xhtml+xml,application/json,application/ld+json,text/csv,application/pdf;q=0.9,*/*;q=0.5" },
-        redirect: "follow",
-        signal: AbortSignal.timeout(this.#timeout),
-      });
-    } catch (e) {
-      throw new SourceFetchError(`could not reach ${new URL(url).host}: ${(e as Error).message}`);
+    const start = new URL(url);
+    let current = start;
+    let res: Response | undefined;
+    // Redirects are followed by hand, one hop at a time: each hop must stay on the same site and
+    // be allowed by robots.txt. A redirect to another site is refused rather than silently followed.
+    for (let hop = 0; hop <= 5; hop++) {
+      await this.#politeWait(current);
+      try {
+        res = await fetch(current, {
+          headers: { "user-agent": this.#ua, accept: "text/html,application/xhtml+xml,application/json,application/ld+json,text/csv,application/pdf;q=0.9,*/*;q=0.5" },
+          redirect: "manual",
+          signal: AbortSignal.timeout(this.#timeout),
+        });
+      } catch (e) {
+        throw new SourceFetchError(`could not reach ${current.host}: ${(e as Error).message}`);
+      }
+      const location = res.headers.get("location");
+      if (res.status >= 300 && res.status < 400 && location) {
+        await res.body?.cancel().catch(() => undefined);
+        const next = new URL(location, current);
+        if (!sameSite(start, next)) {
+          throw new SourceFetchError(`redirected to another site (${next.host}); if that is right, add it as its own authorized source`);
+        }
+        await this.assertRobotsAllow(next.href);
+        current = next;
+        res = undefined;
+        continue;
+      }
+      break;
     }
-    if (!res.ok) throw new SourceFetchError(`HTTP ${res.status} from ${new URL(url).host}`);
-    const len = Number(res.headers.get("content-length") ?? 0);
-    if (len > this.#maxBytes) throw new SourceFetchError(`response too large (${len} bytes)`);
-    const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength > this.#maxBytes) throw new SourceFetchError(`response too large (${buf.byteLength} bytes)`);
+    if (!res) throw new SourceFetchError(`too many redirects from ${start.host}`);
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => undefined);
+      throw new SourceFetchError(`HTTP ${res.status} from ${current.host}`);
+    }
+    let buf: Uint8Array;
+    try {
+      buf = await readCapped(res, this.#maxBytes);
+    } catch (e) {
+      throw new SourceFetchError((e as Error).message);
+    }
     const contentType = res.headers.get("content-type") ?? "";
     const isBinary = /pdf|octet-stream/i.test(contentType) || (buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46);
-    return { body: isBinary ? buf : new TextDecoder().decode(buf), contentType, finalUrl: res.url || url };
+    return { body: isBinary ? buf : new TextDecoder().decode(buf), contentType, finalUrl: current.href };
   }
 
   async #browser(source: SourceConfig): Promise<{ body: string; finalUrl: string }> {
     await this.#politeWait(new URL(source.url));
     const ctx = await newContext(this.#ua);
     try {
-      // Pictures, video and fonts are never facts; skipping them is lighter on the site.
-      await ctx.route("**/*", (route) => {
-        const t = route.request().resourceType();
-        return t === "image" || t === "media" || t === "font" ? route.abort() : route.continue();
-      });
       const page = await ctx.newPage();
+      await guardBrowserRequests(page, source.url);
       const res = await page.goto(source.url, { waitUntil: "networkidle", timeout: this.#timeout });
+      if (!sameSite(new URL(source.url), new URL(page.url()))) {
+        throw new SourceFetchError(`the page moved to another site (${new URL(page.url()).host}); not reading it`);
+      }
       if (res && !res.ok()) throw new SourceFetchError(`HTTP ${res.status()} from ${new URL(source.url).host}`);
       if (source.wait_for_selector) await page.waitForSelector(source.wait_for_selector, { timeout: this.#timeout });
       return { body: await page.content(), finalUrl: page.url() };
@@ -167,4 +193,28 @@ export class Fetcher {
     }
     return { ...plain, render: "fetch" };
   }
+}
+
+/**
+ * Rules for everything a headless page loads: no pictures, video or fonts (never facts, and
+ * lighter on the site); no top-level navigation to another site; nothing inside the private
+ * network unless the authorized page itself lives there. Shared with the chat-widget prober.
+ */
+export async function guardBrowserRequests(page: Page, authorizedUrl: string): Promise<void> {
+  const authorized = new URL(authorizedUrl);
+  const authorizedIsPrivate = await isPrivateHost(authorized.hostname);
+  await page.route("**/*", async (route) => {
+    const req = route.request();
+    const t = req.resourceType();
+    if (t === "image" || t === "media" || t === "font") return route.abort();
+    let target: URL;
+    try {
+      target = new URL(req.url());
+    } catch {
+      return route.abort();
+    }
+    if (req.isNavigationRequest() && req.frame() === page.mainFrame() && !sameSite(authorized, target)) return route.abort();
+    if (!(await requestAllowed(authorized, target, authorizedIsPrivate))) return route.abort();
+    return route.continue();
+  });
 }
