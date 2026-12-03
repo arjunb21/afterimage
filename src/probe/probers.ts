@@ -20,7 +20,7 @@ import type { AgentConfig, HttpAgentConfig, OpenAiAgentConfig, WidgetAgentConfig
 import { assertAuthorized } from "../guard.ts";
 import { newContext } from "../browser.ts";
 import { Fetcher, guardBrowserContext } from "../watch/fetch.ts";
-import { readCapped } from "../net.ts";
+import { readCapped, sameSite } from "../net.ts";
 
 export type ProbeStatus = "answered" | "cannot_probe" | "error";
 
@@ -60,7 +60,17 @@ class SecretMissingError extends Error {}
 function secret(env: ProberContext["env"], name: string): string {
   const v = env[name];
   if (v === undefined || v === "") throw new SecretMissingError(`environment variable ${name} is not set`);
+  // A newline in a header value could smuggle a second header; refuse it without echoing the value.
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f]/.test(v)) throw new SecretMissingError(`environment variable ${name} contains control characters`);
   return v;
+}
+
+/** Removes every secret value from a message, in case a library echoes a header back. */
+function redact(message: string, secrets: string[]): string {
+  let out = message;
+  for (const v of secrets) if (v.length >= 4) out = out.split(v).join("[redacted]");
+  return out;
 }
 
 function result(status: ProbeStatus, started: number, reason: string, answer: string | null = null, screenshot: string | null = null): ProbeResult {
@@ -92,7 +102,17 @@ function describeError(e: unknown, timeoutMs: number): string {
 }
 
 /** One JSON request to an agent API, with the shared status handling. */
-async function postJson(url: string, init: { method: string; headers: Record<string, string>; body?: unknown; timeoutMs: number }, answerPath: string, started: number): Promise<ProbeResult> {
+async function postJson(
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: unknown; timeoutMs: number; secrets: string[] },
+  answerPath: string,
+  started: number,
+): Promise<ProbeResult> {
+  const r = await postJsonInner(url, init, answerPath, started);
+  return { ...r, reason: redact(r.reason, init.secrets) };
+}
+
+async function postJsonInner(url: string, init: { method: string; headers: Record<string, string>; body?: unknown; timeoutMs: number }, answerPath: string, started: number): Promise<ProbeResult> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -134,14 +154,19 @@ class HttpProber implements Prober {
     const started = Date.now();
     const a = this.#agent;
     const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json", ...a.headers, "user-agent": this.#ctx.userAgent };
+    const secrets: string[] = [];
     try {
-      for (const [name, h] of Object.entries(a.secret_headers)) headers[name] = h.prefix + secret(this.#ctx.env, h.env);
+      for (const [name, h] of Object.entries(a.secret_headers)) {
+        const v = secret(this.#ctx.env, h.env);
+        secrets.push(v);
+        headers[name] = h.prefix + v;
+      }
     } catch (e) {
       return result("error", started, describeError(e, a.timeout));
     }
     const vars = { question, session: opts.session };
     const url = a.method === "GET" ? a.url.replace(/\{\{(\w+)\}\}/g, (m, k: string) => (k in vars ? encodeURIComponent(vars[k as keyof typeof vars]) : m)) : a.url;
-    return postJson(url, { method: a.method, headers, body: a.body === undefined ? { question, session: opts.session } : fillTemplate(a.body, vars), timeoutMs: a.timeout }, a.answer_path, started);
+    return postJson(url, { method: a.method, headers, body: a.body === undefined ? { question, session: opts.session } : fillTemplate(a.body, vars), timeoutMs: a.timeout, secrets }, a.answer_path, started);
   }
 }
 
@@ -157,14 +182,19 @@ class OpenAiProber implements Prober {
     const started = Date.now();
     const a = this.#agent;
     const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json", "user-agent": this.#ctx.userAgent };
+    const secrets: string[] = [];
     try {
-      if (a.api_key_env) headers.authorization = `Bearer ${secret(this.#ctx.env, a.api_key_env)}`;
+      if (a.api_key_env) {
+        const key = secret(this.#ctx.env, a.api_key_env);
+        secrets.push(key);
+        headers.authorization = `Bearer ${key}`;
+      }
     } catch (e) {
       return result("error", started, describeError(e, a.timeout));
     }
     // A fresh conversation per question: the agent gets no hint from earlier probes.
     const body = { model: a.model, messages: [{ role: "user", content: question }], stream: false };
-    return postJson(`${a.base_url.replace(/\/+$/, "")}/chat/completions`, { method: "POST", headers, body, timeoutMs: a.timeout }, "choices.0.message.content", started);
+    return postJson(`${a.base_url.replace(/\/+$/, "")}/chat/completions`, { method: "POST", headers, body, timeoutMs: a.timeout, secrets }, "choices.0.message.content", started);
   }
 }
 
@@ -262,6 +292,9 @@ class WidgetProber implements Prober {
         return result("error", started, `could not open the widget page: ${describeError(e, 30_000)}`);
       }
       await page.waitForLoadState("networkidle", { timeout: 5_000 }).catch(() => undefined);
+      const authorized = new URL(a.url);
+      const offSite = () => !sameSite(authorized, new URL(page.url()));
+      if (offSite()) return result("error", started, "the widget page sent the browser to another site; not following it");
       const blocked = await wall();
       if (blocked) return blocked;
 
@@ -289,6 +322,7 @@ class WidgetProber implements Prober {
         const text = fresh.join("\n").trim();
         if (text && text === last) {
           if (Date.now() - stableSince >= a.settle) {
+            if (offSite()) return result("error", started, "the widget page sent the browser to another site; not following it");
             return result("answered", started, "", text, await this.#shot(page, opts.probeId));
           }
         } else {

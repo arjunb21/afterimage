@@ -183,3 +183,13 @@ describe("web widget prober", () => {
     expect(r.reason).toMatch(/no reply/i);
   }, 20_000);
 });
+
+describe("secrets in probers", () => {
+  it("refuses a secret with a newline, without echoing it", async () => {
+    const agent = { ...common, id: "api", type: "http", url: `${base}/api/chat`, method: "POST", headers: {}, secret_headers: { "x-key": { env: "K", prefix: "" } }, answer_path: "data.replies.0.text", timeout: 1000 } as AgentConfig;
+    const r = await createProber(agent, { userAgent: "t", env: { K: "abcd\r\nx-evil: 1" } }).ask("q?", { session: "s", probeId: "p" });
+    expect(r.status).toBe("error");
+    expect(r.reason).toMatch(/control characters/);
+    expect(r.reason).not.toContain("abcd");
+  });
+});
