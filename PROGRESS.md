@@ -60,5 +60,5 @@ Notes for whoever resumes:
 - [x] README (Mermaid diagram, quick start, config, results, responsible use, limitations)
 - [x] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
 - [x] Final security review + code review
-- [ ] Everything committed and pushed; CI green
+- [x] Everything committed and pushed; CI green
 - [ ] Secrets scan; ask before making public + release v1.0.0
