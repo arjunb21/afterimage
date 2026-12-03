@@ -195,3 +195,12 @@ describe("grouping and pairing", () => {
     expect(maskNoise("Generated on 2026-12-01")).toBe(maskNoise("Generated on 2026-12-03"));
   });
 });
+
+describe("entity names", () => {
+  it("drops a bracketed detail that holds a value: 'Slagroomtaart groot (8–10 personen)' → 'Slagroomtaart groot'", () => {
+    const before = page(`<ul><li>Slagroomtaart groot (8–10 personen) €22,00</li><li>Remblokken vervangen (per wiel) €17,50</li></ul>`);
+    const after = page(`<ul><li>Slagroomtaart groot (8–10 personen) €24,50</li><li>Remblokken vervangen (per wiel) €18,50</li></ul>`);
+    const names = meaningful(before, after).map((c) => c.entity);
+    expect(names).toEqual(["Slagroomtaart groot", "Remblokken vervangen per wiel"]);
+  });
+});

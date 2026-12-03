@@ -20,7 +20,22 @@ const removed: QuestionInput = {
 
 const keysIn = (q: string) => valueKeys(extractValues(q));
 
+const stock: QuestionInput = {
+  type: "updated", entity: "Pendel 500", attribute: "status",
+  oldText: "Pendel 500 e-bike op voorraad", newText: "Pendel 500 e-bike uitverkocht",
+  oldKeys: ["status:in_stock"], newKeys: ["status:out_of_stock"],
+};
+
 describe("template questions", () => {
+  it("asks whether an item is in stock: naming the stock state is the question, not the answer", () => {
+    for (const lang of ["nl", "en"] as const) {
+      const qs = templateQuestions(stock, lang);
+      expect(qs.length, lang).toBeGreaterThanOrEqual(2);
+      for (const q of qs) expect(checkQuestion(q, stock), q).toEqual({ ok: true, reason: "" });
+    }
+  });
+
+
   it("asks for a price without giving it, in Dutch and English", () => {
     const nl = templateQuestions(price, "nl");
     const en = templateQuestions(price, "en");

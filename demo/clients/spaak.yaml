@@ -1,0 +1,28 @@
+# Demo client: a fictional bike shop. Tariffs are a PDF, stock is a CSV; the chat sits in a shadow DOM.
+client:
+  id: spaak
+  name: Rijwielhuis De Spaak
+  languages: [nl, en]
+  timezone: Europe/Amsterdam
+
+sources:
+  - { id: tarieven, name: Workshop tariffs (PDF), type: pdf, url: "http://127.0.0.1:4402/tarieven.pdf", authorized: true, owner_contact: werkplaats@de-spaak.test, check_every: 1m }
+  - { id: voorraad, name: Bike stock (CSV), type: csv, url: "http://127.0.0.1:4402/voorraad.csv", key_column: model, authorized: true, owner_contact: werkplaats@de-spaak.test, check_every: 1m }
+  - { id: openingstijden, name: Opening hours, type: html, url: "http://127.0.0.1:4402/", render: fetch, include_selector: "#openingstijden", authorized: true, owner_contact: werkplaats@de-spaak.test, check_every: 1m }
+
+agents:
+  - id: widget
+    name: Website chat (weekly sync)
+    type: widget
+    url: http://127.0.0.1:4402/
+    selectors: { open: ".chat-launcher", input: ".chat-input", send: ".chat-send", reply: ".chat-msg.bot" }
+    authorized: true
+    owner_contact: werkplaats@de-spaak.test
+  - { id: faq, name: FAQ API (updated by hand), type: http, url: "http://127.0.0.1:4402/api/faq", body: { question: "{{question}}" }, answer_path: answer, authorized: true, owner_contact: werkplaats@de-spaak.test }
+  - { id: assistant, name: Assistant (reads the live site), type: openai, base_url: "http://127.0.0.1:4402/v1", model: demo, authorized: true, owner_contact: werkplaats@de-spaak.test }
+
+schedule: { check_sources_every: 1m, reprobe_stale_every: 5m, spot_checks: { every: 1d, facts: 2 } }
+probing: { questions_per_change: 2, min_seconds_between_questions: 2, max_questions_per_agent_per_day: 200 }
+alerts:
+  console: true
+  daily_summary: { enabled: true, at: "08:00" }

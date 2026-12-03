@@ -208,6 +208,8 @@ function entityFor(p: Prepared, opts: DetectOptions, attribute: string): string 
   }
   if (p.rec.entity) return p.rec.entity;
   const stripped = maskValues(p.rec.text)
+    // A bracketed detail that holds a value ("(8–10 personen)", "(per 5 minuten)") is not part of the name.
+    .replace(/\([^()]*\{[a-z]+\}[^()]*\)/g, " ")
     .replace(/\{[a-z]+\}/g, " ")
     .replace(/\.{2,}|…/g, " ")
     .replace(/[|:;–—•·()[\]]/g, " ")

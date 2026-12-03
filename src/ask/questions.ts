@@ -155,9 +155,12 @@ export function templateQuestions(input: QuestionInput, language: Language): str
 }
 
 /** The values a question must not contain: what changed, minus what names the thing itself. */
+/** A yes/no stock question has to name the stock state ("is it in stock?"); that is not the answer. */
+const STOCK = new Set(["status:in_stock", "status:out_of_stock"]);
+
 function forbiddenKeys(input: QuestionInput): Set<string> {
   const own = new Set(valueKeys(extractValues(input.entity)));
-  return new Set(changedKeys(input).filter((k) => !k.startsWith("weekday:") && !own.has(k)));
+  return new Set(changedKeys(input).filter((k) => !k.startsWith("weekday:") && !STOCK.has(k) && !own.has(k)));
 }
 
 export function checkQuestion(text: string, input: QuestionInput): { ok: boolean; reason: string } {

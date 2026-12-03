@@ -1,0 +1,59 @@
+# Demo client: a fictional bakery. Its prices are loaded by JavaScript; its chat lives in an iframe.
+client:
+  id: zoet
+  name: Bakkerij Zoet
+  languages: [nl, en]
+  timezone: Europe/Amsterdam
+
+sources:
+  - id: prijzen
+    name: Price list (loaded by JavaScript)
+    type: html
+    url: http://127.0.0.1:4401/prijzen
+    render: auto
+    wait_for_selector: "#prijslijst li.prijs"
+    include_selector: main
+    authorized: true
+    owner_contact: bestel@bakkerij-zoet.test
+    check_every: 1m
+  - id: openingstijden
+    name: Opening hours
+    type: html
+    url: http://127.0.0.1:4401/
+    render: fetch
+    include_selector: "#openingstijden"
+    authorized: true
+    owner_contact: bestel@bakkerij-zoet.test
+    check_every: 1m
+
+agents:
+  - id: widget
+    name: Website chat (weekly sync)
+    type: widget
+    url: http://127.0.0.1:4401/
+    frame: iframe.chat-frame
+    selectors: { input: ".chat-input", send: ".chat-send", reply: ".chat-msg.bot" }
+    authorized: true
+    owner_contact: bestel@bakkerij-zoet.test
+  - id: faq
+    name: FAQ API (updated by hand)
+    type: http
+    url: http://127.0.0.1:4401/api/faq
+    body: { question: "{{question}}" }
+    answer_path: answer
+    authorized: true
+    owner_contact: bestel@bakkerij-zoet.test
+  - id: assistant
+    name: Assistant (reads the live site)
+    type: openai
+    base_url: http://127.0.0.1:4401/v1
+    model: demo
+    authorized: true
+    owner_contact: bestel@bakkerij-zoet.test
+
+schedule: { check_sources_every: 1m, reprobe_stale_every: 5m, spot_checks: { every: 1d, facts: 2 } }
+probing: { questions_per_change: 2, min_seconds_between_questions: 2, max_questions_per_agent_per_day: 200 }
+alerts:
+  console: true
+  daily_summary: { enabled: true, at: "08:00" }
+retention: { snapshots_days: 30, answers_days: 90, screenshots_days: 14 }

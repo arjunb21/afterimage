@@ -1,0 +1,10 @@
+# Settings for the demo: everything stays on this machine.
+data_dir: ./demo/.data
+clients_dir: ./demo/clients
+ollama:
+  models:
+    extraction: gemma4:e2b
+    questions: gemma4:e2b
+    judge: qwen3.5:9b
+dashboard: { host: 127.0.0.1, port: 4300 }
+tick: 5s

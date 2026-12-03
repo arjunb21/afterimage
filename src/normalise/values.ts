@@ -227,7 +227,7 @@ const RULES: Rule[] = [
   // Durations: binnen 48 uur, within 30 days, 2 weken, two weeks, 14 werkdagen
   {
     re: new RegExp(
-      `${B}(?:(binnen|within|in|maximaal|minimaal|max\\.?|min\\.?|ruim|uiterlijk)\\s+)?(\\d+|${NUM_WORD_SRC})\\s?(werkdagen|business days|working days|dagen|dag|days?|weken|week|weeks|maanden|maand|months?|jaren|jaar|years?|uur|hours?)${E}`,
+      `${B}(?:(binnen|within|in|maximaal|minimaal|max\\.?|min\\.?|ruim|uiterlijk)\\s+)?(\\d+|${NUM_WORD_SRC})\\s?(werkdagen|business days|working days|dagen|dag|days?|weken|week|weeks|maanden|maand|months?|jaren|jaar|years?|uur|hours?)${E}(?=\\s+(voor|van tevoren|vooraf|tevoren|ervoor|eerder|later|lang)${E}|)`,
       "giu",
     ),
     emit: (m) => {
@@ -235,8 +235,9 @@ const RULES: Rule[] = [
       if (n === undefined) return undefined;
       const unit = m[3]!.toLowerCase();
       if (unit === "uur" || unit.startsWith("hour")) {
-        // "17 uur" is a time of day in Dutch; only "binnen 48 uur" or numbers above 24 are durations.
-        if (!m[1] && n <= 24 && unit === "uur") return undefined;
+        // "17 uur" is a time of day in Dutch. "binnen 48 uur", "tot 24 uur voor je afspraak" and
+        // numbers above 24 are durations.
+        if (!m[1] && !m[4] && n <= 24 && unit === "uur") return undefined;
         return [{ kind: "duration", canonical: `${n}h` }];
       }
       if (unit.includes("werk") || unit.includes("business") || unit.includes("working")) {

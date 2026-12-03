@@ -19,7 +19,10 @@
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run lint && npm run typecheck && npm test",
     "eval:detection": "node --disable-warning=ExperimentalWarning eval/detection/run.ts",
-    "eval:judge": "node --disable-warning=ExperimentalWarning eval/judge/run.ts"
+    "eval:judge": "node --disable-warning=ExperimentalWarning eval/judge/run.ts",
+    "demo:world": "node --disable-warning=ExperimentalWarning demo/server.ts",
+    "demo:change": "node --disable-warning=ExperimentalWarning demo/change.ts",
+    "demo:afterimage": "node --disable-warning=ExperimentalWarning src/cli.ts --settings demo/afterimage.yaml"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

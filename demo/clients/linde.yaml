@@ -1,0 +1,27 @@
+# Demo client: a fictional dental practice. Hours are JSON-LD on the home page, policies are HTML.
+client:
+  id: linde
+  name: Tandartspraktijk Lindelaan
+  languages: [nl, en]
+  timezone: Europe/Amsterdam
+
+sources:
+  - { id: home, name: Opening hours (JSON-LD), type: jsonld, url: "http://127.0.0.1:4403/", authorized: true, owner_contact: balie@lindelaan.test, check_every: 1m }
+  - { id: praktijk, name: Practice information, type: html, url: "http://127.0.0.1:4403/praktijk", render: fetch, include_selector: main, authorized: true, owner_contact: balie@lindelaan.test, check_every: 1m }
+
+agents:
+  - id: widget
+    name: Website chat (weekly sync)
+    type: widget
+    url: http://127.0.0.1:4403/
+    selectors: { open: ".chat-launcher", input: ".chat-input", send: ".chat-send", reply: ".chat-msg.bot" }
+    authorized: true
+    owner_contact: balie@lindelaan.test
+  - { id: faq, name: FAQ API (updated by hand), type: http, url: "http://127.0.0.1:4403/api/faq", body: { question: "{{question}}" }, answer_path: answer, authorized: true, owner_contact: balie@lindelaan.test }
+  - { id: assistant, name: Assistant (reads the live site), type: openai, base_url: "http://127.0.0.1:4403/v1", model: demo, authorized: true, owner_contact: balie@lindelaan.test }
+
+schedule: { check_sources_every: 1m, reprobe_stale_every: 5m, spot_checks: { every: 1d, facts: 2 } }
+probing: { questions_per_change: 2, min_seconds_between_questions: 2, max_questions_per_agent_per_day: 200 }
+alerts:
+  console: true
+  daily_summary: { enabled: true, at: "08:00" }

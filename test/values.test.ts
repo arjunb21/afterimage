@@ -53,6 +53,13 @@ describe("times", () => {
     expect(keys("binnen 48 uur geleverd")).toEqual(["duration:48h"]);
   });
 
+  it("reads 'N uur voor/van tevoren' as a duration (a cancellation window), not a time", () => {
+    expect(keys("Afzeggen kan kosteloos tot 24 uur voor je afspraak.")).toEqual(["duration:24h"]);
+    expect(keys("Annuleren kan tot 12 uur van tevoren")).toEqual(["duration:12h"]);
+    expect(keys("We sluiten om 17 uur")).toEqual(["time:17:00"]);
+    expect(keys("tot 17 uur")).toEqual(["time:17:00"]);
+  });
+
   it("does not read a bare decimal price as a time", () => {
     expect(keys("The fee is 14.50")).not.toContain("time:14:50");
   });

@@ -1,0 +1,44 @@
+/* Bakkerij Zoet: cream paper, cocoa ink, raspberry; a menu board with dotted leaders. */
+@font-face { font-family: "Fraunces"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/fraunces-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+2215; }
+@font-face { font-family: "Fraunces"; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/fraunces-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C4, U+A720-A7FF; }
+:root {
+  --cream: #fbf4e9; --crust: #f1e2c9; --cocoa: #3b2418; --cocoa-2: #6a4a37; --raspberry: #a3213f;
+  --chat-font: "Fraunces", Georgia, serif; --chat-accent: #a3213f; --chat-on-accent: #fff8f0; --chat-bubble: #f6ead8; --chat-line: #e3cfb2; --chat-surface: #fffaf2; --chat-ink: #3b2418;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--cocoa); font: 400 1.0625rem/1.6 "Fraunces", Georgia, serif; font-variation-settings: "SOFT" 50, "opsz" 14; }
+::selection { background: #f2c4cf; }
+a { color: var(--raspberry); text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--raspberry); outline-offset: 3px; }
+.demo-note { margin: 0; padding: 0.4rem 1rem; background: var(--cocoa); color: var(--cream); font-size: 0.8rem; text-align: center; }
+.site-head, main, .site-foot { max-width: 60rem; margin: 0 auto; padding: 0 1.5rem; }
+.site-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; padding-top: 1.75rem; padding-bottom: 1.25rem; border-bottom: 2px solid var(--cocoa); }
+.brand { font-size: 1.9rem; font-weight: 700; color: var(--cocoa); text-decoration: none; letter-spacing: -0.02em; font-variation-settings: "SOFT" 100, "opsz" 72; }
+nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+nav a { color: var(--cocoa); text-decoration: none; font-weight: 600; }
+nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--raspberry); text-decoration-thickness: 2px; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; letter-spacing: -0.025em; margin: 2.5rem 0 1rem; max-width: 16ch; font-variation-settings: "SOFT" 100, "opsz" 144; text-wrap: balance; }
+h2 { font-size: 1.6rem; margin: 2.75rem 0 0.75rem; letter-spacing: -0.01em; }
+.intro p { max-width: 58ch; }
+.button { display: inline-block; background: var(--raspberry); color: var(--cream); text-decoration: none; font-weight: 600; padding: 0.7rem 1.2rem; border-radius: 999px; }
+.button:hover { background: #861a33; }
+.hours { border-collapse: collapse; min-width: min(100%, 22rem); font-variant-numeric: tabular-nums; }
+.hours caption { text-align: left; color: var(--cocoa-2); font-size: 0.9rem; padding-bottom: 0.4rem; }
+.hours th, .hours td { text-align: left; padding: 0.35rem 2rem 0.35rem 0; border-bottom: 1px dotted var(--cocoa-2); font-weight: 400; }
+.menu-board { padding-bottom: 3rem; }
+.menu { list-style: none; padding: 0; margin: 1.5rem 0 0; max-width: 40rem; font-variant-numeric: tabular-nums; }
+.menu li { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.5rem 0; font-size: 1.15rem; }
+.menu li.prijs::after { content: none; }
+.menu .naam { order: 0; }
+.menu .naam small { color: var(--cocoa-2); font-size: 0.85em; }
+.menu li.prijs { background: linear-gradient(var(--cocoa-2), var(--cocoa-2)) 0 78% / 100% 1px no-repeat; }
+.menu .naam, .menu .bedrag { background: var(--cream); }
+.menu .naam { padding-right: 0.5rem; }
+.menu .bedrag { margin-left: auto; padding-left: 0.5rem; font-weight: 700; color: var(--raspberry); }
+.loading { color: var(--cocoa-2); }
+.site-foot { margin-top: 4rem; padding-top: 1.5rem; padding-bottom: 7rem; border-top: 2px solid var(--cocoa); color: var(--cocoa-2); font-size: 0.9rem; }
+.site-foot p { margin: 0.2rem 0; }
+.chat-dock { position: fixed; right: 1.25rem; bottom: 1.25rem; width: min(22rem, calc(100vw - 2.5rem)); height: 26rem; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 32px rgb(59 36 24 / 0.22); border: 1px solid var(--chat-line); background: var(--chat-surface); }
+.chat-frame { width: 100%; height: 100%; border: 0; display: block; }
+body.embed { background: var(--chat-surface); }
+@media (max-width: 700px) { .chat-dock { position: static; width: auto; margin: 2rem 1.5rem; } }

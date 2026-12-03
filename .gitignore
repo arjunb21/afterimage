@@ -29,3 +29,7 @@ eval/out/
 .impeccable/mocks
 .impeccable/questions
 .impeccable/reference
+
+# Demo world state and data
+demo/.state/
+demo/.data/
