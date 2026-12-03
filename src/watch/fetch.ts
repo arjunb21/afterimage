@@ -11,7 +11,7 @@
  *   loading placeholders or an empty app shell.
  */
 import robotsParser from "robots-parser";
-import type { Page } from "playwright";
+import type { BrowserContext } from "playwright";
 import type { SourceConfig } from "../config.ts";
 import { isLocalUrl } from "../config.ts";
 import { assertAuthorized } from "../guard.ts";
@@ -149,8 +149,8 @@ export class Fetcher {
     await this.#politeWait(new URL(source.url));
     const ctx = await newContext(this.#ua);
     try {
+      await guardBrowserContext(ctx, source.url);
       const page = await ctx.newPage();
-      await guardBrowserRequests(page, source.url);
       const res = await page.goto(source.url, { waitUntil: "networkidle", timeout: this.#timeout });
       if (!sameSite(new URL(source.url), new URL(page.url()))) {
         throw new SourceFetchError(`the page moved to another site (${new URL(page.url()).host}); not reading it`);
@@ -196,14 +196,20 @@ export class Fetcher {
 }
 
 /**
- * Rules for everything a headless page loads: no pictures, video or fonts (never facts, and
- * lighter on the site); no top-level navigation to another site; nothing inside the private
- * network unless the authorized page itself lives there. Shared with the chat-widget prober.
+ * Rules for everything a headless page loads, installed on the whole browser context so they also
+ * cover frames and popups: no pictures, video or fonts (never facts, and lighter on the site); no
+ * top-level navigation to another site; nothing inside the private network unless the authorized
+ * page itself lives there; popups are closed. Shared with the chat-widget prober.
  */
-export async function guardBrowserRequests(page: Page, authorizedUrl: string): Promise<void> {
+export async function guardBrowserContext(ctx: BrowserContext, authorizedUrl: string): Promise<void> {
   const authorized = new URL(authorizedUrl);
   const authorizedIsPrivate = await isPrivateHost(authorized.hostname);
-  await page.route("**/*", async (route) => {
+  let first = true;
+  ctx.on("page", (p) => {
+    if (first) first = false;
+    else void p.close().catch(() => undefined);
+  });
+  await ctx.route("**/*", async (route) => {
     const req = route.request();
     const t = req.resourceType();
     if (t === "image" || t === "media" || t === "font") return route.abort();
@@ -213,7 +219,13 @@ export async function guardBrowserRequests(page: Page, authorizedUrl: string): P
     } catch {
       return route.abort();
     }
-    if (req.isNavigationRequest() && req.frame() === page.mainFrame() && !sameSite(authorized, target)) return route.abort();
+    let topLevel: boolean;
+    try {
+      topLevel = req.isNavigationRequest() && req.frame().parentFrame() === null;
+    } catch {
+      topLevel = req.isNavigationRequest();
+    }
+    if (topLevel && !sameSite(authorized, target)) return route.abort();
     if (!(await requestAllowed(authorized, target, authorizedIsPrivate))) return route.abort();
     return route.continue();
   });

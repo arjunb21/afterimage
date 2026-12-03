@@ -4,7 +4,7 @@
  * browser) reach into the network it runs on.
  */
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { BlockList, isIP } from "node:net";
 import { isLocalUrl } from "./config.ts";
 
 export class TooLargeError extends Error {
@@ -41,31 +41,53 @@ export async function readCapped(res: Response, maxBytes: number): Promise<Uint8
   return out;
 }
 
-function v4ToInt(ip: string): number {
-  return ip.split(".").reduce((acc, p) => (acc << 8) + Number(p), 0) >>> 0;
+const V4_PRIVATE: [string, number][] = [
+  ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24], ["203.0.113.0", 24],
+  ["224.0.0.0", 4], ["240.0.0.0", 4],
+];
+const V6_PRIVATE: [string, number][] = [
+  ["::", 128], ["::1", 128], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8], ["100::", 64], ["2001:db8::", 32],
+];
+
+const blockV4 = new BlockList();
+for (const [a, bits] of V4_PRIVATE) blockV4.addSubnet(a, bits, "ipv4");
+const blockV6 = new BlockList();
+for (const [a, bits] of V6_PRIVATE) blockV6.addSubnet(a, bits, "ipv6");
+
+/** Parses an IPv6 address (including "::" and a dotted IPv4 tail) into 16 bytes. */
+function v6Bytes(ip: string): number[] | undefined {
+  let s = ip.toLowerCase().replace(/%.*$/, "");
+  const v4tail = /(\d+\.\d+\.\d+\.\d+)$/.exec(s);
+  if (v4tail) {
+    const p = v4tail[1]!.split(".").map(Number);
+    s = s.slice(0, -v4tail[1]!.length) + `${((p[0]! << 8) | p[1]!).toString(16)}:${((p[2]! << 8) | p[3]!).toString(16)}`;
+  }
+  const [head, tail] = s.split("::") as [string, string | undefined];
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const missing = 8 - h.length - t.length;
+  if (missing < 0 || (tail === undefined && missing !== 0)) return undefined;
+  const groups = [...h, ...Array<string>(missing).fill("0"), ...t].map((g) => parseInt(g || "0", 16));
+  if (groups.length !== 8 || groups.some((g) => !Number.isFinite(g) || g < 0 || g > 0xffff)) return undefined;
+  return groups.flatMap((g) => [g >> 8, g & 0xff]);
 }
-const inRange = (ip: number, base: string, bits: number) => {
-  const mask = bits === 0 ? 0 : (~0 << (32 - bits)) >>> 0;
-  return (ip & mask) === (v4ToInt(base) & mask);
-};
+
+const v4FromBytes = (b: number[]) => b.join(".");
 
 export function isPrivateIp(ip: string): boolean {
-  const v = isIP(ip);
-  if (v === 4) {
-    const n = v4ToInt(ip);
-    return (
-      inRange(n, "0.0.0.0", 8) || inRange(n, "10.0.0.0", 8) || inRange(n, "100.64.0.0", 10) || inRange(n, "127.0.0.0", 8) ||
-      inRange(n, "169.254.0.0", 16) || inRange(n, "172.16.0.0", 12) || inRange(n, "192.0.0.0", 24) || inRange(n, "192.168.0.0", 16) ||
-      inRange(n, "198.18.0.0", 15) || inRange(n, "224.0.0.0", 4) || inRange(n, "240.0.0.0", 4)
-    );
-  }
-  if (v === 6) {
-    const s = ip.toLowerCase();
-    const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(s);
-    if (mapped) return isPrivateIp(mapped[1]!);
-    return s === "::" || s === "::1" || /^f[cd]/.test(s) || /^fe[89ab]/.test(s) || s.startsWith("ff");
-  }
-  return false;
+  const v = isIP(ip.replace(/%.*$/, ""));
+  if (v === 4) return blockV4.check(ip, "ipv4");
+  if (v !== 6) return false;
+  const b = v6Bytes(ip);
+  if (!b) return true; // unparseable: do not trust it
+  const zero = (from: number, to: number) => b.slice(from, to).every((x) => x === 0);
+  // IPv4 hidden inside IPv6: mapped (::ffff:a.b.c.d), compatible (::a.b.c.d), NAT64 (64:ff9b::/96), 6to4 (2002::/16).
+  if (zero(0, 10) && b[10] === 0xff && b[11] === 0xff) return blockV4.check(v4FromBytes(b.slice(12)), "ipv4");
+  if (zero(0, 12) && !zero(12, 16) && !(zero(12, 15) && b[15] === 1)) return blockV4.check(v4FromBytes(b.slice(12)), "ipv4");
+  if (b[0] === 0x00 && b[1] === 0x64 && b[2] === 0xff && b[3] === 0x9b && zero(4, 12)) return blockV4.check(v4FromBytes(b.slice(12)), "ipv4");
+  if (b[0] === 0x20 && b[1] === 0x02) return blockV4.check(v4FromBytes(b.slice(2, 6)), "ipv4");
+  return blockV6.check(ip.replace(/%.*$/, ""), "ipv6");
 }
 
 const cache = new Map<string, { at: number; priv: boolean }>();

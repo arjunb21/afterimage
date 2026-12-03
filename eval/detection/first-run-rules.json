@@ -1,0 +1,46 @@
+{
+  "note": "First run of the rules on 2026-12-03, before any tuning. Kept for the record.",
+  "generatedAt": "2026-12-03T17:32:25.059Z",
+  "all": {
+    "cases": 85,
+    "meaningfulCases": 49,
+    "noiseCases": 36,
+    "expected": 50,
+    "found": 49,
+    "predicted": 58,
+    "correct": 49,
+    "precision": 0.8448275862068966,
+    "recall": 0.98,
+    "f1": 0.9074074074074074,
+    "noiseCasesAlerted": 3,
+    "falseAlarmRate": 0.08333333333333333
+  },
+  "dev": {
+    "cases": 24,
+    "meaningfulCases": 15,
+    "noiseCases": 9,
+    "expected": 16,
+    "found": 16,
+    "predicted": 17,
+    "correct": 16,
+    "precision": 0.9411764705882353,
+    "recall": 1,
+    "f1": 0.9696969696969697,
+    "noiseCasesAlerted": 0,
+    "falseAlarmRate": 0
+  },
+  "heldout": {
+    "cases": 61,
+    "meaningfulCases": 34,
+    "noiseCases": 27,
+    "expected": 34,
+    "found": 33,
+    "predicted": 41,
+    "correct": 33,
+    "precision": 0.8048780487804879,
+    "recall": 0.9705882352941176,
+    "f1": 0.8800000000000001,
+    "noiseCasesAlerted": 3,
+    "falseAlarmRate": 0.1111111111111111
+  }
+}
