@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS agent_state (
 CREATE TABLE IF NOT EXISTS episodes (
   id INTEGER PRIMARY KEY, client_id TEXT NOT NULL, agent_id TEXT NOT NULL, change_id INTEGER NOT NULL,
   verdict TEXT NOT NULL, opened_at INTEGER NOT NULL, last_seen_at INTEGER NOT NULL, closed_at INTEGER,
-  stale_probes INTEGER NOT NULL DEFAULT 1, next_reprobe_at INTEGER,
+  stale_probes INTEGER NOT NULL DEFAULT 1, next_reprobe_at INTEGER, close_reason TEXT,
   UNIQUE (client_id, agent_id, change_id)
 );
 
@@ -77,6 +77,15 @@ CREATE TABLE IF NOT EXISTS alerts (
   id INTEGER PRIMARY KEY, client_id TEXT NOT NULL, kind TEXT NOT NULL, dedupe_key TEXT NOT NULL UNIQUE,
   created_at INTEGER NOT NULL, summary TEXT NOT NULL
 );
+
+-- Questions waiting to be asked. Kept in the database, so nothing is lost when the process stops:
+-- after downtime the queue simply continues (catch-up), within the rate limits.
+CREATE TABLE IF NOT EXISTS probe_queue (
+  id INTEGER PRIMARY KEY, client_id TEXT NOT NULL, agent_id TEXT NOT NULL, change_id INTEGER, fact_id INTEGER,
+  question_id INTEGER NOT NULL, purpose TEXT NOT NULL, due_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT,
+  UNIQUE (client_id, agent_id, question_id, purpose)
+);
+CREATE INDEX IF NOT EXISTS probe_queue_due ON probe_queue (client_id, agent_id, due_at);
 
 CREATE TABLE IF NOT EXISTS jobs (
   client_id TEXT NOT NULL, job TEXT NOT NULL, last_run_at INTEGER, next_run_at INTEGER,
@@ -182,6 +191,19 @@ export interface ProbeRow extends ProbeInput {
   id: number;
 }
 
+export interface QueuedProbe {
+  id: number;
+  clientId: string;
+  agentId: string;
+  changeId: number | null;
+  factId: number | null;
+  questionId: number;
+  purpose: ProbeInput["purpose"];
+  dueAt: number;
+  attempts: number;
+  lastError: string | null;
+}
+
 export type AgentStatus = "ok" | "cannot_probe" | "error";
 export interface AgentState {
   clientId: string;
@@ -205,6 +227,7 @@ export interface EpisodeRow {
   closedAt: number | null;
   staleProbes: number;
   nextReprobeAt: number | null;
+  closeReason: "fixed" | "superseded" | null;
 }
 
 type Row = Record<string, SQLInputValue>;
@@ -556,6 +579,73 @@ export class Store {
     return num(this.#get("SELECT MAX(asked_at) AS t FROM probes WHERE client_id = ? AND agent_id = ?", clientId, agentId)?.t ?? null);
   }
 
+  getQuestion(id: number): QuestionRow | undefined {
+    const r = this.#get("SELECT * FROM questions WHERE id = ?", id);
+    return r ? this.#question(r) : undefined;
+  }
+
+  /** When a fact was last spot-checked (any agent), or null. */
+  lastSpotCheck(factId: number): number | null {
+    return num(this.#get("SELECT MAX(asked_at) AS t FROM probes WHERE fact_id = ? AND purpose = 'spot_check'", factId)?.t ?? null);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Probe queue
+
+  /** Adds a question for an agent; false if the same question is already waiting. */
+  enqueueProbe(q: Omit<QueuedProbe, "id" | "attempts" | "lastError">): boolean {
+    return (
+      this.#run(
+        "INSERT OR IGNORE INTO probe_queue (client_id, agent_id, change_id, fact_id, question_id, purpose, due_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        q.clientId, q.agentId, q.changeId, q.factId, q.questionId, q.purpose, q.dueAt,
+      ).changes === 1
+    );
+  }
+
+  #queued(r: Row): QueuedProbe {
+    return {
+      id: Number(r.id),
+      clientId: String(r.client_id),
+      agentId: String(r.agent_id),
+      changeId: num(r.change_id),
+      factId: num(r.fact_id),
+      questionId: Number(r.question_id),
+      purpose: String(r.purpose) as QueuedProbe["purpose"],
+      dueAt: Number(r.due_at),
+      attempts: Number(r.attempts),
+      lastError: str(r.last_error),
+    };
+  }
+
+  /** Due questions for one agent: new changes first, then re-probes, then spot checks. */
+  dueProbes(clientId: string, agentId: string, now: number, limit = 1): QueuedProbe[] {
+    return this.#all(
+      `SELECT * FROM probe_queue WHERE client_id = ? AND agent_id = ? AND due_at <= ?
+       ORDER BY CASE purpose WHEN 'change' THEN 0 WHEN 'reprobe' THEN 1 ELSE 2 END, due_at, id LIMIT ?`,
+      clientId, agentId, now, limit,
+    ).map((r) => this.#queued(r));
+  }
+
+  queued(clientId?: string): QueuedProbe[] {
+    const rows = clientId === undefined ? this.#all("SELECT * FROM probe_queue ORDER BY due_at, id") : this.#all("SELECT * FROM probe_queue WHERE client_id = ? ORDER BY due_at, id", clientId);
+    return rows.map((r) => this.#queued(r));
+  }
+
+  removeQueued(id: number): void {
+    this.#run("DELETE FROM probe_queue WHERE id = ?", id);
+  }
+
+  deferQueued(id: number, dueAt: number, error: string): void {
+    this.#run("UPDATE probe_queue SET due_at = ?, attempts = attempts + 1, last_error = ? WHERE id = ?", dueAt, error, id);
+  }
+
+  /** Drops queued questions of agents that are no longer in the config. */
+  pruneQueue(clientId: string, agentIds: string[]): number {
+    const placeholders = agentIds.map(() => "?").join(", ");
+    const sql = agentIds.length ? `DELETE FROM probe_queue WHERE client_id = ? AND agent_id NOT IN (${placeholders})` : "DELETE FROM probe_queue WHERE client_id = ?";
+    return this.#run(sql, clientId, ...agentIds).changes;
+  }
+
   // ---------------------------------------------------------------------------------------------
   // Agent state
 
@@ -600,6 +690,7 @@ export class Store {
       closedAt: num(r.closed_at),
       staleProbes: Number(r.stale_probes),
       nextReprobeAt: num(r.next_reprobe_at),
+      closeReason: str(r.close_reason) as EpisodeRow["closeReason"],
     };
   }
 
@@ -621,7 +712,7 @@ export class Store {
     if (ep.closedAt !== null) {
       // It went wrong again after being fixed: reopen.
       this.#run(
-        "UPDATE episodes SET verdict = ?, opened_at = ?, last_seen_at = ?, closed_at = NULL, stale_probes = 1, next_reprobe_at = ? WHERE id = ?",
+        "UPDATE episodes SET verdict = ?, opened_at = ?, last_seen_at = ?, closed_at = NULL, close_reason = NULL, stale_probes = 1, next_reprobe_at = ? WHERE id = ?",
         verdict, at, at, nextReprobeAt, ep.id,
       );
       return true;
@@ -634,11 +725,17 @@ export class Store {
   }
 
   /** Closes an open episode; returns it (with closedAt) if there was one. */
-  closeEpisode(clientId: string, agentId: string, changeId: number, at: number): EpisodeRow | undefined {
+  /** Moves the next re-probe of an open episode (after a dodge or an error, nothing else changes). */
+  rescheduleEpisode(id: number, nextReprobeAt: number): void {
+    this.#run("UPDATE episodes SET next_reprobe_at = ? WHERE id = ? AND closed_at IS NULL", nextReprobeAt, id);
+  }
+
+  /** Closes an open episode: "fixed" (the agent now answers correctly) or "superseded" (the fact changed again). */
+  closeEpisode(clientId: string, agentId: string, changeId: number, at: number, reason: "fixed" | "superseded" = "fixed"): EpisodeRow | undefined {
     const ep = this.getEpisode(clientId, agentId, changeId);
     if (!ep || ep.closedAt !== null) return undefined;
-    this.#run("UPDATE episodes SET closed_at = ?, next_reprobe_at = NULL WHERE id = ?", at, ep.id);
-    return { ...ep, closedAt: at, nextReprobeAt: null };
+    this.#run("UPDATE episodes SET closed_at = ?, next_reprobe_at = NULL, close_reason = ? WHERE id = ?", at, reason, ep.id);
+    return { ...ep, closedAt: at, nextReprobeAt: null, closeReason: reason };
   }
 
   listEpisodes(f: { clientId?: string; open?: boolean; dueBefore?: number } = {}): EpisodeRow[] {
