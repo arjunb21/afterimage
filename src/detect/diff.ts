@@ -21,6 +21,8 @@ export type ChangeType = "updated" | "added" | "removed";
 export interface DetectedChange {
   type: ChangeType;
   entity: string;
+  /** The name comes from the page's own structure (a CSV key column, a term, a JSON-LD name), not from a guess. */
+  entityFromPage?: boolean;
   attribute: string;
   oldText: string | null;
   newText: string | null;
@@ -315,6 +317,7 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
     const change: DetectedChange = {
       type: "updated",
       entity: entityFor(n, opts, attribute),
+      entityFromPage: !!n.rec.entity,
       attribute,
       oldText: o.rec.text,
       newText: n.rec.text,
@@ -337,6 +340,7 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
     const change: DetectedChange = {
       type,
       entity: entityFor(p, opts, attribute),
+      entityFromPage: !!p.rec.entity,
       attribute,
       oldText: type === "removed" ? p.rec.text : null,
       newText: type === "added" ? p.rec.text : null,

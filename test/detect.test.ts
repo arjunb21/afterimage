@@ -204,3 +204,13 @@ describe("entity names", () => {
     expect(names).toEqual(["Slagroomtaart groot", "Remblokken vervangen per wiel"]);
   });
 });
+
+describe("where a fact's name comes from", () => {
+  it("marks names taken from the page's structure, such as a CSV key column", async () => {
+    const { extractCsv } = await import("../src/extract/csv.ts");
+    const before = extractCsv("model,type,status\nPendel 500,e-bike,op voorraad\n");
+    const after = extractCsv("model,type,status\nPendel 500,e-bike,uitverkocht\n");
+    const [c] = detectChanges(before, after);
+    expect(c).toMatchObject({ entity: "Pendel 500", entityFromPage: true });
+  });
+});

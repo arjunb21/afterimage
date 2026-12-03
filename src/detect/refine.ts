@@ -70,6 +70,27 @@ function grounded(name: string, c: DetectedChange, business: string | undefined)
   return mine.length === 0 || mine.some((w) => source.has(w) || stems.has(w.slice(0, 4)));
 }
 
+/** Words that name a property, not a thing: they belong in the attribute, never in the name. */
+const PROPERTY_WORDS = /\b(?:prijs|prijzen|price|prices|kosten|costs?|tarief|tarieven|status|voorraad|stock|beschikbaarheid|availability|policy|beleid|openingstijden|openingstijd|opening ?hours|uren)\b/giu;
+
+/**
+ * The model's name for the fact, if it is better than the rules' name. The model is good at naming
+ * a line that the rules could only label by its heading, but it likes to tack the property onto the
+ * name ("Slagroomtaart prijs", "Pendel 500 status"). Property words are stripped, and the rules'
+ * name is kept whenever the model's adds nothing to it, whenever it comes from the page's own
+ * structure (a CSV key column, a term, a JSON-LD name), and always for opening hours (where the
+ * rules name the business).
+ */
+function betterEntity(modelName: string, c: DetectedChange, business: string | undefined): string | undefined {
+  if (c.entityFromPage || c.attribute.startsWith("opening hours") || c.attribute === "opening status") return undefined;
+  const cleaned = modelName.replace(PROPERTY_WORDS, " ").replace(/\s+/g, " ").replace(/^[\s,.:;–-]+|[\s,.:;–-]+$/g, "").trim();
+  if (!cleaned || !grounded(cleaned, c, business)) return undefined;
+  const rules = wordsOf(c.entity);
+  const mine = [...wordsOf(cleaned)];
+  if (mine.length && mine.every((w) => rules.has(w))) return undefined; // adds nothing to the rules' name
+  return cleaned;
+}
+
 export async function refineChanges(changes: DetectedChange[], opts: RefineOptions): Promise<RefinedChange[]> {
   const out: RefinedChange[] = [];
   for (const c of changes) {
@@ -93,7 +114,8 @@ export async function refineChanges(changes: DetectedChange[], opts: RefineOptio
         schema: replySchema,
       });
       const refined: RefinedChange = { ...base, method: "llm" };
-      if (r.entity.trim() && grounded(r.entity, c, opts.business)) refined.entity = r.entity.trim();
+      const entity = betterEntity(r.entity, c, opts.business);
+      if (entity) refined.entity = entity;
       if (r.attribute.trim() && !c.attribute.startsWith("opening hours")) refined.attribute = r.attribute.trim();
       if (r.old_value.trim()) refined.oldValue = r.old_value.trim();
       if (r.new_value.trim()) refined.newValue = r.new_value.trim();

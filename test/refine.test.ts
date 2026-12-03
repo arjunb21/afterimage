@@ -64,3 +64,30 @@ describe("LLM fact extraction", () => {
     expect(out[0]!.oldValue).toBe("€24.00");
   });
 });
+
+describe("fact names stay clean", () => {
+  const cake: DetectedChange = { ...price, entity: "Slagroomtaart groot", context: "Prijzen", oldText: "Slagroomtaart groot (8–10 personen) €22,00", newText: "Slagroomtaart groot (8–10 personen) €24,50" };
+  const stock: DetectedChange = { ...price, entity: "Pendel 500", attribute: "status", oldText: "Pendel 500, e-bike, op voorraad", newText: "Pendel 500, e-bike, uitverkocht", oldKeys: ["status:in_stock"], newKeys: ["status:out_of_stock"] };
+  const hours: DetectedChange = { ...price, entity: "Bakkerij Zoet", attribute: "opening hours (sat)", oldText: "Zaterdag 08:00 – 17:00", newText: "Zaterdag 08:00 – 15:00", context: "Openingstijden" };
+  const tariff: DetectedChange = { ...price, entity: "Tarieven 2026", context: "Tarieven 2026", oldText: "Kleine onderhoudsbeurt €49,00", newText: "Kleine onderhoudsbeurt €59,00" };
+  const name = async (c: DetectedChange, entity: string, attribute = "price") =>
+    (await refineChanges([c], { llm: fakeLlm({ meaningful: true, entity, attribute, old_value: "", new_value: "" }), model: "m", business: "Bakkerij Zoet" }))[0]!;
+
+  it("keeps the more specific rules name when the model only adds the property ('Slagroomtaart prijs')", async () => {
+    expect((await name(cake, "Slagroomtaart prijs")).entity).toBe("Slagroomtaart groot");
+  });
+  it("drops a property word from the name ('Pendel 500 status')", async () => {
+    const c = await name(stock, "Pendel 500 status", "product availability");
+    expect(c.entity).toBe("Pendel 500");
+    expect(c.attribute).toBe("product availability");
+  });
+  it("keeps the business as the name of opening hours, not a heading ('Openingstijden')", async () => {
+    expect((await name(hours, "Openingstijden", "opening hours")).entity).toBe("Bakkerij Zoet");
+  });
+  it("never renames a fact whose name comes from the page's own structure (a CSV key column)", async () => {
+    expect((await name({ ...stock, entityFromPage: true }, "bike", "stock status")).entity).toBe("Pendel 500");
+  });
+  it("still uses the model's name when the rules only had a heading", async () => {
+    expect((await name(tariff, "Kleine onderhoudsbeurt prijs")).entity).toBe("Kleine onderhoudsbeurt");
+  });
+});
