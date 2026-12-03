@@ -55,6 +55,9 @@ describe("alert text", () => {
     expect(slack.text).toContain("&lt;!channel&gt;");
     const teams = JSON.stringify(webhookPayload("teams", msg));
     expect(teams).toContain("AdaptiveCard");
+    const spoof = { ...msg, lines: ["[Click here](https://evil.example)"] };
+    const card = webhookPayload("teams", spoof) as { attachments: { content: { body: { text: string }[] } }[] };
+    expect(card.attachments[0]!.content.body.at(-1)!.text).toBe("\\[Click here\\]\\(https://evil\\.example\\)");
   });
 });
 

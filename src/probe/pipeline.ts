@@ -118,13 +118,13 @@ export async function enqueueReprobes(ctx: PipelineContext, client: ClientConfig
  * Spot checks: every `schedule.spot_checks.every`, ask about the `facts` least recently checked
  * facts that did not change, to catch agents that were wrong all along.
  */
-export async function enqueueSpotChecks(ctx: PipelineContext, client: ClientConfig): Promise<number> {
+export async function enqueueSpotChecks(ctx: PipelineContext, client: ClientConfig, opts: { force?: boolean } = {}): Promise<number> {
   const { store } = ctx;
   const clientId = client.client.id;
   const now = ctx.now();
   const { every, facts: howMany } = client.schedule.spot_checks;
   const last = store.jobLastRun(clientId, "spot_checks");
-  if (last !== null && now - last < every) return 0;
+  if (!opts.force && last !== null && now - last < every) return 0;
 
   const covered = new Set(client.sources.filter((s) => agentsCovering(client, s.id).length).map((s) => s.id));
   const alreadyQueued = new Set(store.queued(clientId).map((q) => q.factId));

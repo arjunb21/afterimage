@@ -137,7 +137,8 @@ describe("loading a directory", () => {
   it("settings have local defaults", () => {
     const s = loadSettings(undefined);
     expect(s.ollama.base_url).toMatch(/^http:\/\/(127\.0\.0\.1|localhost)/);
-    expect(s.ollama.models.judge).toBeTruthy();
+    expect(s.ollama.models.judge).toBe("qwen3.5:9b"); // D9: the small model makes the judge worse than rules alone
+    expect(s.ollama.models.questions).toBe("gemma4:e2b");
     expect(s.dashboard.host).toBe("127.0.0.1");
   });
 });

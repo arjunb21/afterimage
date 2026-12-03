@@ -145,6 +145,14 @@ export function slackEscape(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/**
+ * Escapes Markdown for Teams Adaptive Card text (CommonMark backslash escapes), so an agent's answer
+ * or a website line cannot render as a link or heading in the alert.
+ */
+export function markdownEscape(s: string): string {
+  return s.replace(/([\\`*_{}[\]()#+\-.!|>~<])/g, "\\$1");
+}
+
 export function webhookPayload(type: "slack" | "teams" | "generic", msg: AlertMessage): unknown {
   if (type === "slack") return { text: slackEscape(`*${msg.title}* (${msg.clientName})\n${msg.lines.map((l) => `• ${l}`).join("\n")}`) };
   if (type === "teams") {
@@ -158,9 +166,9 @@ export function webhookPayload(type: "slack" | "teams" | "generic", msg: AlertMe
             type: "AdaptiveCard",
             version: "1.4",
             body: [
-              { type: "TextBlock", text: msg.title, weight: "Bolder", size: "Medium", wrap: true },
-              { type: "TextBlock", text: msg.clientName, isSubtle: true, spacing: "None", wrap: true },
-              ...msg.lines.map((l) => ({ type: "TextBlock", text: l, wrap: true })),
+              { type: "TextBlock", text: markdownEscape(msg.title), weight: "Bolder", size: "Medium", wrap: true },
+              { type: "TextBlock", text: markdownEscape(msg.clientName), isSubtle: true, spacing: "None", wrap: true },
+              ...msg.lines.map((l) => ({ type: "TextBlock", text: markdownEscape(l), wrap: true })),
             ],
           },
         },

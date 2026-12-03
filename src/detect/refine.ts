@@ -74,7 +74,7 @@ export async function refineChanges(changes: DetectedChange[], opts: RefineOptio
   const out: RefinedChange[] = [];
   for (const c of changes) {
     const base = rulesOnly(c);
-    if (!opts.llm) {
+    if (!opts.llm || !opts.model) {
       out.push(base);
       continue;
     }

@@ -31,3 +31,22 @@ After a change, Afterimage asks the agent a customer question and reads the answ
 - **DODGED:** the answer avoids the question ("please call us").
 
 It first tries simple rules: pull the values out of the answer with the same code that read the website, and compare them with the old and new values. Most answers are settled this way, instantly and the same every time. Only when the rules cannot tell (for example a yes/no policy question answered in a full sentence) does it ask a small local AI model.
+
+Which model? I measured it on 209 answers with known verdicts. Rules alone got 92% right. Rules plus a 9-billion-parameter model got 97%. Rules plus the small 2-billion model got 89%: worse than no model, because it second-guessed answers the rules had right. So the judge uses the bigger model, and falls back to rules alone if it is not installed.
+
+## Asking the agent: questions and probes
+For every change, Afterimage writes a few questions a real customer might ask, in Dutch and English ("Wat kost een grote slagroomtaart?"). A question never contains the answer: a question that says "€24,50" would teach the agent the answer. Then it asks each agent that covers that page, slowly (a pause between questions and a daily maximum), through one of three doors:
+- **Website widget:** a real browser opens the site, finds the chat box (also inside an iframe or a shadow DOM), types the question and waits for the reply to stop changing. It takes a screenshot as evidence.
+- **HTTP API:** a POST or GET with the question; the answer is read from the JSON.
+- **OpenAI-compatible API:** one chat message, one answer.
+
+If a widget shows a CAPTCHA or a login, Afterimage stops and reports "can't probe automatically". It never tries to get past it.
+
+## Episodes: from first stale answer to fixed
+The first stale or wrong answer opens an *episode*. Afterimage asks the same agent again every few hours. When the agent gives the new value, the episode closes as fixed, and the time in between is the number that matters: how long customers got the old answer. If the website changes again before then, the episode closes as "superseded".
+
+## Alerts and the daily summary
+A new episode, a fix, an agent that cannot be probed and a website that keeps failing each send one alert: to the console, Slack, Teams, a generic webhook or e-mail. Every alert has a key and is claimed in the database before sending, so a restart never sends it twice. Webhook URLs and passwords come from environment variables only. Once a day, at a local time per client, a summary lists the changes, the answers, what is still stale and for how long.
+
+## The dashboard
+A local web page, read-only. Left: one blue strip per client with how many agents are out of date. Main: what is out of date now, ranked by how long; a 14-day strip per agent where each orange bar is time spent giving an old answer; then agents, website sources, the latest answers and website changes. "Evidence" opens the website line before and after, every question and answer, the verdict, why, and the widget screenshot.

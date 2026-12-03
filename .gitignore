@@ -1,5 +1,6 @@
 # Dependencies (kept out of iCloud with the .nosync trick)
 node_modules
+node_modules [0-9]*
 node_modules.nosync
 .git.nosync
 

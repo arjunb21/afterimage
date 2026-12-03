@@ -6,8 +6,8 @@ Notes for whoever resumes:
 - The repo lives in an iCloud-synced folder. `node_modules` and the git database live in `*.nosync` folders.
   After every `npm install`, run `./scripts/hide-node-modules-from-icloud.sh`.
 - No build step: Node runs the TypeScript directly (`node src/cli.ts`, or `bin/afterimage.mjs`).
-- Local AI for everything (extraction, questions, judging, demo agents): Ollama. Default model `gemma4:e2b`,
-  comparison model `qwen3.5:9b`. Never use a Claude subscription login.
+- Local AI for everything (extraction, questions, judging, demo agents): Ollama. Default model `gemma4:e2b` for questions and fact naming;
+  `qwen3.5:9b` for judging (D9). Never use a Claude subscription login.
 - TypeScript is pinned to 6.0.x (typescript-eslint does not support TS 7 yet), as in Waakhond and Poortwachter.
 - Context7 needs `/mcp` authorisation; until then current docs are read from the official sites.
 
@@ -27,15 +27,15 @@ Notes for whoever resumes:
 - [x] Change detection with noise filtering, plus LLM fact extraction (Ollama, deterministic fallback)
 - [x] Watch pipeline: check a source, store snapshot, emit "fact changed" events, retries with backoff
 - [x] Eval: 50+ page edits incl. noise edits; precision/recall measured
-- [ ] Security review + code review of Phase 1, findings fixed
+- [x] Security review + code review of Phase 1, findings fixed
 
 ## Phase 2: questions, probing, judging
-- [ ] Question generation (Dutch + English), LLM with template fallback
-- [ ] Probe adapters: web widget (iframe, shadow DOM), HTTP/JSON, OpenAI-compatible
-- [ ] Authorization checks, rate limits, CAPTCHA/login detection ("can't probe automatically")
-- [ ] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
-- [ ] Eval: 200+ labelled Q/A pairs; accuracy per verdict for gemma4:e2b and qwen3.5:9b
-- [ ] Security review + code review of Phase 2, findings fixed
+- [x] Question generation (Dutch + English), LLM with template fallback
+- [x] Probe adapters: web widget (iframe, shadow DOM), HTTP/JSON, OpenAI-compatible
+- [x] Authorization checks, rate limits, CAPTCHA/login detection ("can't probe automatically")
+- [x] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
+- [x] Eval: 200+ labelled Q/A pairs; accuracy per verdict for gemma4:e2b and qwen3.5:9b
+- [x] Security review + code review of Phase 2, findings fixed
 
 ## Phase 3: demo world
 - [ ] Three fictional businesses (bakery, bike shop, dental practice); one loads prices with JavaScript
@@ -45,12 +45,12 @@ Notes for whoever resumes:
 - [ ] Security review + code review of Phase 3, findings fixed
 
 ## Phase 4: alerts, reports, dashboard
-- [ ] Instant alerts: console, webhook (Slack/Teams), SMTP
-- [ ] Daily summary; re-probe stale agents until fixed; time stale recorded
-- [ ] Spot checks of unchanged facts
-- [ ] Scheduler with catch-up after downtime; retention cleanup
-- [ ] Dashboard (Impeccable), tested in Chrome
-- [ ] CLI complete with help text
+- [x] Instant alerts: console, webhook (Slack/Teams), SMTP
+- [x] Daily summary; re-probe stale agents until fixed; time stale recorded
+- [x] Spot checks of unchanged facts
+- [x] Scheduler with catch-up after downtime; retention cleanup
+- [x] Dashboard (Impeccable), tested in Chromium at desktop and phone width (no console errors)
+- [x] CLI complete with help text
 - [ ] Dockerfile, docker-compose, deployment guide
 - [ ] Security review + code review of Phase 4, findings fixed
 

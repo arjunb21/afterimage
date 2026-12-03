@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Afterimage</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to findings</a>
+  <div class="shell">
+    <aside class="rail">
+      <div class="wordmark">
+        <svg class="mark" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+          <rect x="1" y="5" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="7" y="1" width="12" height="12" fill="currentColor"/>
+        </svg>
+        <span>Afterimage</span>
+      </div>
+      <nav class="clients" aria-label="Clients">
+        <ul id="client-list"></ul>
+      </nav>
+      <div class="rail-foot">
+        <p id="updated" aria-live="polite">Loading…</p>
+        <button type="button" id="refresh" class="rail-button">Refresh now</button>
+        <p class="rail-note">Read-only. Nothing here changes an agent or a setting.</p>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <div id="notices"></div>
+      <div id="view"><p class="loading">Loading findings…</p></div>
+    </main>
+  </div>
+</body>
+</html>

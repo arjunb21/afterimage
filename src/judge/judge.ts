@@ -284,7 +284,7 @@ export async function judge(input: JudgeInput, opts: JudgeOptions): Promise<Judg
   const threshold = opts.threshold ?? 0.8;
   const askModel = opts.llmOnly || (rules.needsLlm || rules.confidence < threshold);
   const fromRules: Judgement = { verdict: rules.verdict, confidence: rules.confidence, method: "rules", reason: rules.reason };
-  if (!opts.llm || !askModel) return fromRules;
+  if (!opts.llm || !opts.model || !askModel) return fromRules;
   try {
     return await judgeLlm(input, opts.llm, opts.model);
   } catch {

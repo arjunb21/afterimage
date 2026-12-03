@@ -407,6 +407,8 @@ export function loadClients(dir: string): LoadResult {
 // Global settings
 
 const DEFAULT_MODEL = "gemma4:e2b";
+/** D9: measured on 209 labelled answers, the small model makes the judge worse than rules alone. */
+const JUDGE_MODEL = "qwen3.5:9b";
 
 const settingsSchema = z.strictObject({
   data_dir: z.string().default("./data"),
@@ -420,11 +422,11 @@ const settingsSchema = z.strictObject({
         .strictObject({
           extraction: z.string().default(DEFAULT_MODEL),
           questions: z.string().default(DEFAULT_MODEL),
-          judge: z.string().default(DEFAULT_MODEL),
+          judge: z.string().default(JUDGE_MODEL),
         })
-        .default({ extraction: DEFAULT_MODEL, questions: DEFAULT_MODEL, judge: DEFAULT_MODEL }),
+        .default({ extraction: DEFAULT_MODEL, questions: DEFAULT_MODEL, judge: JUDGE_MODEL }),
     })
-    .default({ base_url: "http://127.0.0.1:11434", enabled: true, timeout: 180_000, models: { extraction: DEFAULT_MODEL, questions: DEFAULT_MODEL, judge: DEFAULT_MODEL } }),
+    .default({ base_url: "http://127.0.0.1:11434", enabled: true, timeout: 180_000, models: { extraction: DEFAULT_MODEL, questions: DEFAULT_MODEL, judge: JUDGE_MODEL } }),
   /** Where site owners can read what Afterimage is; goes into the User-Agent header. */
   contact_url: z.string().default("https://github.com/arjunb21/afterimage"),
   dashboard: z
