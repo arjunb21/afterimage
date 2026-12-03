@@ -1,0 +1,17 @@
+
+running rules #1…
+rules #1: changes found 7/7; stale agents caught 14/14 (100%); false alarms 0/7 (0%); widgets fixed 7/7 (100%); FAQs wrongly closed 0/7; 56 probes; {"check":2,"questions":0,"probe+judge":57,"reprobe":19} s; model calls {}
+   verdicts on stale agents {"UP_TO_DATE":0,"STALE":28,"WRONG":0,"DODGED":0,"failed":0}; on current agents {"UP_TO_DATE":14,"STALE":0,"WRONG":0,"DODGED":0,"failed":0}; questions {"llm":0,"template":56}
+running default #1…
+default #1: changes found 7/7; stale agents caught 14/14 (100%); false alarms 0/7 (0%); widgets fixed 7/7 (100%); FAQs wrongly closed 0/7; 56 probes; {"check":11,"questions":6,"probe+judge":185,"reprobe":50} s; model calls {"gemma4:e2b":21,"qwen3.5:9b":8}
+   verdicts on stale agents {"UP_TO_DATE":0,"STALE":28,"WRONG":0,"DODGED":0,"failed":0}; on current agents {"UP_TO_DATE":14,"STALE":0,"WRONG":0,"DODGED":0,"failed":0}; questions {"llm":56,"template":0}
+running default #2…
+default #2: changes found 7/7; stale agents caught 14/14 (100%); false alarms 0/7 (0%); widgets fixed 7/7 (100%); FAQs wrongly closed 0/7; 56 probes; {"check":11,"questions":6,"probe+judge":206,"reprobe":71} s; model calls {"gemma4:e2b":21,"qwen3.5:9b":8}
+   verdicts on stale agents {"UP_TO_DATE":0,"STALE":28,"WRONG":0,"DODGED":0,"failed":0}; on current agents {"UP_TO_DATE":14,"STALE":0,"WRONG":0,"DODGED":0,"failed":0}; questions {"llm":56,"template":0}
+running small #1…
+small #1: changes found 7/7; stale agents caught 14/14 (100%); false alarms 0/7 (0%); widgets fixed 7/7 (100%); FAQs wrongly closed 0/7; 56 probes; {"check":17,"questions":9,"probe+judge":110,"reprobe":34} s; model calls {"gemma4:e2b":29}
+   verdicts on stale agents {"UP_TO_DATE":0,"STALE":28,"WRONG":0,"DODGED":0,"failed":0}; on current agents {"UP_TO_DATE":14,"STALE":0,"WRONG":0,"DODGED":0,"failed":0}; questions {"llm":56,"template":0}
+running small #2…
+small #2: changes found 7/7; stale agents caught 14/14 (100%); false alarms 0/7 (0%); widgets fixed 7/7 (100%); FAQs wrongly closed 0/7; 56 probes; {"check":21,"questions":13,"probe+judge":103,"reprobe":34} s; model calls {"gemma4:e2b":29}
+   verdicts on stale agents {"UP_TO_DATE":0,"STALE":28,"WRONG":0,"DODGED":0,"failed":0}; on current agents {"UP_TO_DATE":14,"STALE":0,"WRONG":0,"DODGED":0,"failed":0}; questions {"llm":56,"template":0}
+written eval/out/experiment.json

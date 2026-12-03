@@ -38,11 +38,11 @@ Notes for whoever resumes:
 - [x] Security review + code review of Phase 2, findings fixed
 
 ## Phase 3: demo world
-- [ ] Three fictional businesses (bakery, bike shop, dental practice); one loads prices with JavaScript
-- [ ] Demo agents per business: weekly-sync widget (one in an iframe), manual-FAQ API, live-reading assistant
-- [ ] Change script (price, hours, policy)
-- [ ] End-to-end run over the demo world
-- [ ] Security review + code review of Phase 3, findings fixed
+- [x] Three fictional businesses (bakery, bike shop, dental practice); one loads prices with JavaScript
+- [x] Demo agents per business: weekly-sync widget (one in an iframe), manual-FAQ API, live-reading assistant
+- [x] Change script (price, hours, policy)
+- [x] End-to-end run over the demo world
+- [x] Security review + code review of Phase 3, findings fixed
 
 ## Phase 4: alerts, reports, dashboard
 - [x] Instant alerts: console, webhook (Slack/Teams), SMTP
@@ -51,14 +51,14 @@ Notes for whoever resumes:
 - [x] Scheduler with catch-up after downtime; retention cleanup
 - [x] Dashboard (Impeccable), tested in Chromium at desktop and phone width (no console errors)
 - [x] CLI complete with help text
-- [ ] Dockerfile, docker-compose, deployment guide
-- [ ] Security review + code review of Phase 4, findings fixed
+- [x] Dockerfile, docker-compose, deployment guide
+- [x] Security review + code review of Phase 4, findings fixed
 
 ## Phase 5: experiment + polish
-- [ ] Experiment run, eval/EXPERIMENT.md
-- [ ] eval/RESULTS.md (detection P/R, judge accuracy per model, experiment)
-- [ ] README (Mermaid diagram, quick start, config, results, responsible use, limitations)
-- [ ] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
-- [ ] Final security review + code review
+- [x] Experiment run, eval/EXPERIMENT.md
+- [x] eval/RESULTS.md (detection P/R, judge accuracy per model, experiment)
+- [x] README (Mermaid diagram, quick start, config, results, responsible use, limitations)
+- [x] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
+- [x] Final security review + code review
 - [ ] Everything committed and pushed; CI green
 - [ ] Secrets scan; ask before making public + release v1.0.0
