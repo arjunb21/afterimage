@@ -1,0 +1,30 @@
+# Dependencies (kept out of iCloud with the .nosync trick)
+node_modules
+node_modules.nosync
+.git.nosync
+
+# Runtime data: SQLite database, screenshots
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Local / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+clients/*.local.yaml
+
+# Tooling
+coverage
+.DS_Store
+*.tsbuildinfo
+test-results/
+playwright-report/
+eval/out/
+.impeccable/review
+.impeccable/mocks
+.impeccable/questions
+.impeccable/reference
