@@ -93,6 +93,21 @@ describe("dashboard server", () => {
     expect(r.headers.location).toBe("/");
   });
 
+  it("accepts any valid credential: behind a Basic-auth proxy, and with a fresh token over a stale cookie", async () => {
+    const s = await buildDashboard(fakeApp(), { token: "a-long-random-token" });
+    const viaProxy = await s.inject({ url: "/api/overview", headers: { authorization: "Basic dXNlcjpwYXNz", cookie: "afterimage_token=a-long-random-token" } });
+    expect(viaProxy.statusCode).toBe(200);
+    const rotated = await s.inject({ url: "/?token=a-long-random-token", headers: { cookie: "afterimage_token=old-token" } });
+    expect(rotated.statusCode).toBe(302);
+    expect(rotated.headers["set-cookie"]).toContain("afterimage_token=a-long-random-token");
+  });
+
+  it("answers malformed credentials with 401, not a server error", async () => {
+    const s = await buildDashboard(fakeApp(), { token: "a-long-random-token" });
+    expect((await s.inject({ url: "/api/overview?token=a&token=b" })).statusCode).toBe(401);
+    expect((await s.inject({ url: "/api/overview", headers: { cookie: "afterimage_token=%E0%A4%A" } })).statusCode).toBe(401);
+  });
+
   it("refuses to listen on a non-loopback address without a token", async () => {
     await expect(startDashboard(fakeApp("0.0.0.0"), {})).rejects.toThrow(/token/);
     await expect(startDashboard(fakeApp("127.0.0.1", "DASH_TOKEN"), {})).rejects.toThrow(/empty/);

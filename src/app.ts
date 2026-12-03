@@ -32,6 +32,8 @@ export interface AppOptions {
   env?: NodeJS.ProcessEnv;
   log?: (line: string) => void;
   now?: () => number;
+  /** Ask Ollama which models it has (default true). The read-only dashboard skips this. */
+  checkModels?: boolean;
 }
 
 export function findSettingsFile(explicit: string | undefined): string | undefined {
@@ -52,9 +54,9 @@ export async function createApp(opts: AppOptions = {}): Promise<App> {
 
   const modelWarnings: string[] = [];
   let llm: LlmClient | undefined;
-  if (settings.ollama.enabled) {
+  const wanted = [...new Set(Object.values(settings.ollama.models).filter(Boolean))];
+  if (settings.ollama.enabled && wanted.length && opts.checkModels !== false) {
     const ollama = new Ollama({ baseUrl: settings.ollama.base_url, timeoutMs: settings.ollama.timeout });
-    const wanted = [...new Set(Object.values(settings.ollama.models).filter(Boolean))];
     const missing: string[] = [];
     for (const m of wanted) if (!(await ollama.hasModel(m))) missing.push(m);
     if (missing.length === wanted.length) {

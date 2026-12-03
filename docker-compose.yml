@@ -6,6 +6,7 @@ services:
     build: .
     image: afterimage:local
     command: ["run"]
+    init: true           # forwards Ctrl+C / docker stop so the database closes cleanly
     restart: unless-stopped
     env_file: .env
     volumes:
@@ -26,6 +27,7 @@ services:
     image: afterimage:local
     depends_on: [afterimage]
     command: ["dashboard"]
+    init: true
     restart: unless-stopped
     env_file: .env
     volumes:

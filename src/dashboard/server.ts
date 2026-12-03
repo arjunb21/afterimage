@@ -106,16 +106,25 @@ export async function buildDashboard(app: App, opts: { token?: string | undefine
       if (!LOOPBACK_NAMES.has(hostname)) return reply.code(421).type("text/plain").send("Afterimage dashboard: open it at http://127.0.0.1");
       return;
     }
-    const header = req.headers.authorization?.replace(/^Bearer\s+/i, "");
-    const cookie = /(?:^|;\s*)afterimage_token=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
-    const query = (req.query as Record<string, string | undefined>).token;
-    const given = header ?? (cookie ? decodeURIComponent(cookie) : undefined) ?? query;
-    if (!given || !timingSafeEqual(sha(given), tokenHash)) return reply.code(401).type("text/plain").send("Afterimage dashboard: token required");
-    if (query && !cookie) {
+    // Any one valid credential is enough: a reverse proxy may send its own (Basic) Authorization
+    // header, and after a token change the browser still sends the old cookie.
+    const matches = (v: unknown) => typeof v === "string" && v.length > 0 && v.length <= 512 && timingSafeEqual(sha(v), tokenHash);
+    const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.authorization ?? "")?.[1];
+    const rawCookie = /(?:^|;\s*)afterimage_token=([^;]+)/.exec(req.headers.cookie ?? "")?.[1];
+    let cookie: string | undefined;
+    try {
+      cookie = rawCookie ? decodeURIComponent(rawCookie) : undefined;
+    } catch {
+      cookie = undefined;
+    }
+    const query: unknown = (req.query as Record<string, unknown>).token;
+    if (matches(query)) {
       // Move the token from the URL into a cookie, so it does not stay in history or logs.
-      reply.header("set-cookie", `afterimage_token=${encodeURIComponent(query)}; HttpOnly; SameSite=Strict; Path=/`);
+      const secure = req.headers["x-forwarded-proto"] === "https" ? "; Secure" : "";
+      reply.header("set-cookie", `afterimage_token=${encodeURIComponent(query as string)}; HttpOnly; SameSite=Strict; Path=/${secure}`);
       return reply.redirect(req.url.split("?")[0] ?? "/");
     }
+    if (!matches(bearer) && !matches(cookie)) return reply.code(401).type("text/plain").send("Afterimage dashboard: token required");
   });
 
   for (const [route, file] of Object.entries(STATIC)) {
@@ -176,7 +185,7 @@ export async function buildDashboard(app: App, opts: { token?: string | undefine
   return server;
 }
 
-export async function startDashboard(app: App, env: NodeJS.ProcessEnv = process.env): Promise<string> {
+export async function startDashboard(app: App, env: NodeJS.ProcessEnv = process.env): Promise<{ url: string; close: () => Promise<void> }> {
   const { host, port, token_env } = app.settings.dashboard;
   const token = token_env ? env[token_env] : undefined;
   if (!LOOPBACK.has(host) && !token) {
@@ -185,5 +194,8 @@ export async function startDashboard(app: App, env: NodeJS.ProcessEnv = process.
   if (token_env && !token) throw new Error(`dashboard.token_env is ${token_env}, but that environment variable is empty`);
   const server = await buildDashboard(app, { token });
   await server.listen({ host, port });
-  return `http://${host.includes(":") ? `[${host}]` : host}:${port}/${token ? " (open with ?token=… once)" : ""}`;
+  return {
+    url: `http://${host.includes(":") ? `[${host}]` : host}:${port}/${token ? " (open with ?token=… once)" : ""}`,
+    close: () => server.close(),
+  };
 }

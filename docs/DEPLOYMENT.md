@@ -41,7 +41,14 @@ Node 24.2 or newer.
 ```bash
 npm ci
 npx playwright install --with-deps chromium
-cp docker/afterimage.yaml afterimage.yaml     # then set data_dir: ./data, clients_dir: ./clients, dashboard host 127.0.0.1
+cat > afterimage.yaml <<'YAML'
+data_dir: ./data
+clients_dir: ./clients
+ollama:
+  base_url: http://127.0.0.1:11434
+  models: { extraction: gemma4:e2b, questions: gemma4:e2b, judge: qwen3.5:9b }
+dashboard: { host: 127.0.0.1, port: 4300 }   # loopback: no token needed
+YAML
 npx afterimage validate
 npx afterimage run          # the scheduler; use systemd, launchd or pm2 to keep it running
 npx afterimage dashboard    # in a second process

@@ -12,7 +12,7 @@ const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 function hoursTable(hours: Hours[], caption: string): string {
   return `<table class="hours"><caption>${esc(caption)}</caption><tbody>${hours
-    .map((d) => `<tr><th scope="row">${cap(d.day)}</th><td>${d.open ? `${d.open} – ${d.close}` : "gesloten"}</td></tr>`)
+    .map((d) => `<tr><th scope="row">${cap(d.day)}</th><td>${d.open ? `${esc(d.open)} – ${esc(d.close ?? "")}` : "gesloten"}</td></tr>`)
     .join("")}</tbody></table>`;
 }
 

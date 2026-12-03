@@ -14,7 +14,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { dirname, isAbsolute, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { answer } from "./agents.ts";
@@ -83,17 +83,17 @@ function json(res: ServerResponse, status: number, payload: unknown) {
 function handler(id: BusinessId, o: WorldOptions) {
   const stateFile = o.stateFile ?? DEFAULT_STATE_FILE;
   return async (req: IncomingMessage, res: ServerResponse) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
-    const path = url.pathname;
-    const state = loadState(stateFile);
-    const b = state.businesses[id];
-    const now = Date.now();
     const html = (s: string) => {
       res.setHeader("content-type", "text/html; charset=utf-8");
       res.end(s);
     };
     res.setHeader("x-content-type-options", "nosniff");
+    let path = "?";
     try {
+      path = new URL(req.url ?? "/", "http://localhost").pathname;
+      const state = loadState(stateFile);
+      const b = state.businesses[id];
+      const now = Date.now();
       if (req.method === "GET") {
         if (path === "/robots.txt") {
           res.setHeader("content-type", "text/plain");
@@ -101,7 +101,8 @@ function handler(id: BusinessId, o: WorldOptions) {
         }
         if (path.startsWith("/assets/")) {
           const file = normalize(join(ASSETS, path.slice("/assets/".length)));
-          if (!file.startsWith(ASSETS)) return json(res, 404, { error: "not found" });
+          const rel = relative(ASSETS, file);
+          if (!rel || rel.startsWith("..") || isAbsolute(rel)) return json(res, 404, { error: "not found" });
           try {
             res.setHeader("content-type", TYPES[file.split(".").pop() ?? ""] ?? "application/octet-stream");
             return res.end(readFileSync(file));
@@ -134,6 +135,8 @@ function handler(id: BusinessId, o: WorldOptions) {
       }
 
       if (req.method === "POST") {
+        // The widget posts JSON from its own page; refuse simple cross-site form posts.
+        if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "send JSON" });
         const body = JSON.parse((await readBody(req)) || "{}") as Record<string, unknown>;
         const ask = (facts: string[], q: unknown) => {
           const question = typeof q === "string" ? q.slice(0, 500) : "";

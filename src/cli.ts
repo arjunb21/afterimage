@@ -72,7 +72,7 @@ sources:
     type: html            # html | pdf | csv | jsonld
     url: https://example.com/prices
     render: auto          # fetch | browser | auto (browser when the page needs JavaScript)
-    authorized: true      # the owner agreed that Afterimage reads this page
+    authorized: false     # set to true only once the owner agreed that Afterimage reads this page
     owner_contact: owner@example.com
 
 agents:
@@ -80,7 +80,7 @@ agents:
     type: widget          # widget | http | openai
     url: https://example.com/
     selectors: { open: ".chat-launcher", input: ".chat-input", send: ".chat-send", reply: ".chat-message.bot" }
-    authorized: true
+    authorized: false     # set to true only once the owner agreed that Afterimage asks this agent questions
     owner_contact: owner@example.com
 
 schedule: { check_sources_every: 6h, reprobe_stale_every: 2h, spot_checks: { every: 7d, facts: 2 } }
@@ -104,7 +104,7 @@ program
     if (existsSync(file)) throw new Error(`${file} already exists`);
     writeFileSync(file, TEMPLATE(id));
     out(`written: ${file}`);
-    out("Edit it, then run: afterimage validate");
+    out("Edit it (it stays invalid until you set authorized: true for what the owner agreed to), then run: afterimage validate");
   });
 
 program
@@ -254,9 +254,18 @@ program
   .action(async () => {
     const { startDashboard } = await import("./dashboard/server.ts");
     const g = program.opts<GlobalOpts>();
-    const app = await createApp({ settingsPath: g.settings, clientsDir: g.clients });
-    const url = await startDashboard(app);
+    const app = await createApp({ settingsPath: g.settings, clientsDir: g.clients, checkModels: false });
+    for (const e of app.configErrors) process.stderr.write(`Config problem in ${e.message} (this client is not shown)\n`);
+    const { url, close } = await startDashboard(app);
     out(`Dashboard: ${url}`);
+    const stop = () => {
+      void close().finally(() => {
+        app.close();
+        process.exit(0);
+      });
+    };
+    process.once("SIGINT", stop);
+    process.once("SIGTERM", stop);
   });
 
 program.parseAsync(process.argv).catch((e: unknown) => {

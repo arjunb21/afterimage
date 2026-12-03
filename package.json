@@ -22,7 +22,8 @@
     "eval:judge": "node --disable-warning=ExperimentalWarning eval/judge/run.ts",
     "demo:world": "node --disable-warning=ExperimentalWarning demo/server.ts",
     "demo:change": "node --disable-warning=ExperimentalWarning demo/change.ts",
-    "demo:afterimage": "node --disable-warning=ExperimentalWarning src/cli.ts --settings demo/afterimage.yaml"
+    "demo:afterimage": "node --disable-warning=ExperimentalWarning src/cli.ts --settings demo/afterimage.yaml",
+    "eval:experiment": "node --disable-warning=ExperimentalWarning eval/experiment/run.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

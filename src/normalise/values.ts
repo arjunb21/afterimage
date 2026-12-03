@@ -227,7 +227,7 @@ const RULES: Rule[] = [
   // Durations: binnen 48 uur, within 30 days, 2 weken, two weeks, 14 werkdagen
   {
     re: new RegExp(
-      `${B}(?:(binnen|within|in|maximaal|minimaal|max\\.?|min\\.?|ruim|uiterlijk)\\s+)?(\\d+|${NUM_WORD_SRC})\\s?(werkdagen|business days|working days|dagen|dag|days?|weken|week|weeks|maanden|maand|months?|jaren|jaar|years?|uur|hours?)${E}(?=\\s+(voor|van tevoren|vooraf|tevoren|ervoor|eerder|later|lang)${E}|)`,
+      `${B}(?:(binnen|within|in|maximaal|minimaal|max\\.?|min\\.?|ruim|uiterlijk)\\s+)?(\\d+|${NUM_WORD_SRC})\\s?(werkdagen|business days|working days|dagen|dag|days?|weken|week|weeks|maanden|maand|months?|jaren|jaar|years?|uur|hours?)${E}(?=\\s+(voor\\s+(?:je\\s+|jouw\\s+|uw\\s+|de\\s+)?(?:afspraak|behandeling|aanvang|aankomst|vertrek|levering|start|begin)|van\\s+tevoren|vooraf|tevoren|ervoor)${E}|)`,
       "giu",
     ),
     emit: (m) => {

@@ -5,7 +5,7 @@ const WINDOW_DAYS = 14;
 const REFRESH_MS = 30_000;
 const SVGNS = "http://www.w3.org/2000/svg";
 
-const state = { overview: null, clientId: null, data: null, open: new Set(), loading: false, error: null, scrolledTo: null };
+const state = { overview: null, clientId: null, data: null, open: new Set(), loading: null, again: false, error: null, scrolledTo: null };
 
 // ---------- small DOM helpers ----------
 function el(tag, attrs = {}, ...children) {
@@ -114,8 +114,22 @@ function clientFromHash() {
 }
 
 async function load() {
-  if (state.loading) return;
-  state.loading = true;
+  if (state.loading) {
+    // A refresh is running: load once more when it ends, so a client switch is never lost.
+    state.again = true;
+    return state.loading;
+  }
+  state.loading = loadOnce().finally(() => {
+    state.loading = null;
+    if (state.again) {
+      state.again = false;
+      return load();
+    }
+  });
+  return state.loading;
+}
+
+async function loadOnce() {
   const btn = document.getElementById("refresh");
   btn.disabled = true;
   try {
@@ -124,7 +138,8 @@ async function load() {
     const wanted = clientFromHash();
     const ids = overview.clients.map((c) => c.id);
     const busiest = [...overview.clients].sort((a, b) => b.openEpisodes - a.openEpisodes)[0];
-    state.clientId = wanted && ids.includes(wanted) ? wanted : (busiest?.id ?? null);
+    // The client in the URL, else the one on screen, else the one with the most problems.
+    state.clientId = wanted && ids.includes(wanted) ? wanted : state.clientId && ids.includes(state.clientId) ? state.clientId : (busiest?.id ?? null);
     if (state.clientId) {
       const id = encodeURIComponent(state.clientId);
       const [episodes, changes, probes] = await Promise.all([
@@ -140,7 +155,6 @@ async function load() {
   } catch (e) {
     state.error = e instanceof Error ? e.message : String(e);
   } finally {
-    state.loading = false;
     btn.disabled = false;
   }
   render();

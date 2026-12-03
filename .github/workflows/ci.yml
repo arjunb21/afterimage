@@ -47,6 +47,11 @@ jobs:
         run: |
           docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci --help
           docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci validate
+      - name: Chromium starts under the compose hardening (non-root, read-only, no capabilities)
+        run: |
+          docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true --shm-size 1g -e HOME=/tmp \
+            --entrypoint node afterimage:ci -e "import('playwright').then(async ({ chromium }) => { const b = await chromium.launch(); const p = await b.newPage(); await p.setContent('<p>chromium ok</p>'); console.log(await p.textContent('p')); await b.close(); })" \
+            | grep -q "chromium ok"
       - name: Dashboard refuses to start without a token, serves with one
         run: |
           if docker run --rm -v "$PWD/docker/afterimage.yaml:/config/afterimage.yaml:ro" afterimage:ci dashboard; then

@@ -58,3 +58,14 @@ Each important decision, the alternatives, and why. Written so it can be explain
 - **Decided:** the dashboard only has GET routes, listens on 127.0.0.1, and refuses to start on any other address without a token. It is plain HTML, CSS and one script, served with a strict Content Security Policy (no inline code, nothing from other sites; the Archivo font is self-hosted). Every value from the database is inserted as text, never as HTML. Design: a timetable of staleness (see `DESIGN.md`): how long an agent has been out of date is the headline, drawn on a 14-day strip.
 - **Why:** answers in the database come from agents and websites, so they are untrusted. A dashboard that could change settings would need logins, roles and CSRF protection; a read-only one does not.
 - **Rejected:** a React/Vite build (a build step and many dependencies for six tables); KPI tiles over a log table (hides the one thing that matters: which agent, since when).
+
+## D12. Phase 3 and 4 review: fixed, and what was checked
+- **Reviewed:** dashboard, CLI and wiring, Docker files, demo world, and the normaliser and question changes the demo prompted. No XSS, path traversal, SSRF or secret leaks were found.
+- **Fixed:**
+  - the dashboard accepts any one valid credential (a reverse proxy's own Basic header and a stale cookie no longer lock people out) and answers malformed credentials with 401 instead of a server error;
+  - "tot 17 uur voor het ophalen" stays a closing time; only "N uur voor je afspraak / van tevoren" is a cancellation window;
+  - `afterimage init` writes `authorized: false`, so an unedited template fails validation;
+  - the dashboard no longer probes Ollama (no false "model unreachable" notice), shuts down cleanly on `docker stop` (`init: true`) and prints broken client files;
+  - the dashboard keeps the client on screen across refreshes and never loses a client switch made during a refresh;
+  - the demo server rejects non-JSON posts, resolves asset paths with `relative()`, and survives a corrupt state file.
+- **Checked, not changed:** Chromium in the hardened container. Playwright launches Chromium without its own sandbox by default, and the container is the sandbox (non-root, read-only, no capabilities). A CI step now launches Chromium under exactly those flags, so a change in that default would fail the build.

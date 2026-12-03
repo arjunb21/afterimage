@@ -58,6 +58,8 @@ describe("times", () => {
     expect(keys("Annuleren kan tot 12 uur van tevoren")).toEqual(["duration:12h"]);
     expect(keys("We sluiten om 17 uur")).toEqual(["time:17:00"]);
     expect(keys("tot 17 uur")).toEqual(["time:17:00"]);
+    expect(keys("van 8 tot 17 uur voor het ophalen van bestellingen")).toContain("time:17:00");
+    expect(keys("Afzeggen kan tot 48 uur voor aanvang")).toEqual(["duration:48h"]);
   });
 
   it("does not read a bare decimal price as a time", () => {
