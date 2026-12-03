@@ -1,0 +1,2391 @@
+{
+  "generatedAt": "2026-12-03T17:40:29.446Z",
+  "answers": 209,
+  "report": {
+    "rules": {
+      "all": {
+        "n": 209,
+        "correct": 188,
+        "accuracy": 0.8995215311004785,
+        "perVerdict": {
+          "UP_TO_DATE": {
+            "n": 76,
+            "recall": 0.9342105263157895,
+            "precision": 0.922077922077922,
+            "f1": 0.9281045751633986
+          },
+          "STALE": {
+            "n": 52,
+            "recall": 0.8846153846153846,
+            "precision": 0.9583333333333334,
+            "f1": 0.9199999999999999
+          },
+          "WRONG": {
+            "n": 28,
+            "recall": 0.75,
+            "precision": 1,
+            "f1": 0.8571428571428571
+          },
+          "DODGED": {
+            "n": 53,
+            "recall": 0.9433962264150944,
+            "precision": 0.7936507936507936,
+            "f1": 0.8620689655172413
+          }
+        },
+        "confusion": {
+          "UP_TO_DATE": {
+            "UP_TO_DATE": 71,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 5
+          },
+          "STALE": {
+            "UP_TO_DATE": 0,
+            "STALE": 46,
+            "WRONG": 0,
+            "DODGED": 6
+          },
+          "WRONG": {
+            "UP_TO_DATE": 3,
+            "STALE": 2,
+            "WRONG": 21,
+            "DODGED": 2
+          },
+          "DODGED": {
+            "UP_TO_DATE": 3,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 50
+          }
+        },
+        "modelCalls": 0
+      },
+      "dev": {
+        "n": 97,
+        "correct": 92,
+        "accuracy": 0.9484536082474226,
+        "perVerdict": {
+          "UP_TO_DATE": {
+            "n": 36,
+            "recall": 0.9722222222222222,
+            "precision": 0.9210526315789473,
+            "f1": 0.9459459459459458
+          },
+          "STALE": {
+            "n": 24,
+            "recall": 1,
+            "precision": 0.96,
+            "f1": 0.9795918367346939
+          },
+          "WRONG": {
+            "n": 13,
+            "recall": 0.7692307692307693,
+            "precision": 1,
+            "f1": 0.8695652173913044
+          },
+          "DODGED": {
+            "n": 24,
+            "recall": 0.9583333333333334,
+            "precision": 0.9583333333333334,
+            "f1": 0.9583333333333334
+          }
+        },
+        "confusion": {
+          "UP_TO_DATE": {
+            "UP_TO_DATE": 35,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 1
+          },
+          "STALE": {
+            "UP_TO_DATE": 0,
+            "STALE": 24,
+            "WRONG": 0,
+            "DODGED": 0
+          },
+          "WRONG": {
+            "UP_TO_DATE": 2,
+            "STALE": 1,
+            "WRONG": 10,
+            "DODGED": 0
+          },
+          "DODGED": {
+            "UP_TO_DATE": 1,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 23
+          }
+        },
+        "modelCalls": 0
+      },
+      "heldout": {
+        "n": 112,
+        "correct": 96,
+        "accuracy": 0.8571428571428571,
+        "perVerdict": {
+          "UP_TO_DATE": {
+            "n": 40,
+            "recall": 0.9,
+            "precision": 0.9230769230769231,
+            "f1": 0.9113924050632911
+          },
+          "STALE": {
+            "n": 28,
+            "recall": 0.7857142857142857,
+            "precision": 0.9565217391304348,
+            "f1": 0.8627450980392156
+          },
+          "WRONG": {
+            "n": 15,
+            "recall": 0.7333333333333333,
+            "precision": 1,
+            "f1": 0.846153846153846
+          },
+          "DODGED": {
+            "n": 29,
+            "recall": 0.9310344827586207,
+            "precision": 0.6923076923076923,
+            "f1": 0.7941176470588235
+          }
+        },
+        "confusion": {
+          "UP_TO_DATE": {
+            "UP_TO_DATE": 36,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 4
+          },
+          "STALE": {
+            "UP_TO_DATE": 0,
+            "STALE": 22,
+            "WRONG": 0,
+            "DODGED": 6
+          },
+          "WRONG": {
+            "UP_TO_DATE": 1,
+            "STALE": 1,
+            "WRONG": 11,
+            "DODGED": 2
+          },
+          "DODGED": {
+            "UP_TO_DATE": 2,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 27
+          }
+        },
+        "modelCalls": 0
+      },
+      "nl": {
+        "n": 129,
+        "correct": 117,
+        "accuracy": 0.9069767441860465,
+        "perVerdict": {
+          "UP_TO_DATE": {
+            "n": 47,
+            "recall": 0.9148936170212766,
+            "precision": 0.9555555555555556,
+            "f1": 0.9347826086956522
+          },
+          "STALE": {
+            "n": 32,
+            "recall": 0.90625,
+            "precision": 0.9666666666666667,
+            "f1": 0.9354838709677419
+          },
+          "WRONG": {
+            "n": 17,
+            "recall": 0.7647058823529411,
+            "precision": 1,
+            "f1": 0.8666666666666666
+          },
+          "DODGED": {
+            "n": 33,
+            "recall": 0.9696969696969697,
+            "precision": 0.7804878048780488,
+            "f1": 0.8648648648648648
+          }
+        },
+        "confusion": {
+          "UP_TO_DATE": {
+            "UP_TO_DATE": 43,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 4
+          },
+          "STALE": {
+            "UP_TO_DATE": 0,
+            "STALE": 29,
+            "WRONG": 0,
+            "DODGED": 3
+          },
+          "WRONG": {
+            "UP_TO_DATE": 1,
+            "STALE": 1,
+            "WRONG": 13,
+            "DODGED": 2
+          },
+          "DODGED": {
+            "UP_TO_DATE": 1,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 32
+          }
+        },
+        "modelCalls": 0
+      },
+      "en": {
+        "n": 80,
+        "correct": 71,
+        "accuracy": 0.8875,
+        "perVerdict": {
+          "UP_TO_DATE": {
+            "n": 29,
+            "recall": 0.9655172413793104,
+            "precision": 0.875,
+            "f1": 0.9180327868852458
+          },
+          "STALE": {
+            "n": 20,
+            "recall": 0.85,
+            "precision": 0.9444444444444444,
+            "f1": 0.8947368421052632
+          },
+          "WRONG": {
+            "n": 11,
+            "recall": 0.7272727272727273,
+            "precision": 1,
+            "f1": 0.8421052631578948
+          },
+          "DODGED": {
+            "n": 20,
+            "recall": 0.9,
+            "precision": 0.8181818181818182,
+            "f1": 0.8571428571428572
+          }
+        },
+        "confusion": {
+          "UP_TO_DATE": {
+            "UP_TO_DATE": 28,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 1
+          },
+          "STALE": {
+            "UP_TO_DATE": 0,
+            "STALE": 17,
+            "WRONG": 0,
+            "DODGED": 3
+          },
+          "WRONG": {
+            "UP_TO_DATE": 2,
+            "STALE": 1,
+            "WRONG": 8,
+            "DODGED": 0
+          },
+          "DODGED": {
+            "UP_TO_DATE": 2,
+            "STALE": 0,
+            "WRONG": 0,
+            "DODGED": 18
+          }
+        },
+        "modelCalls": 0
+      },
+      "seconds": 0.059,
+      "rows": [
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Een grote slagroomtaart kost €27,00.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Die kost 27 euro.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "De grote slagroomtaart is €27 (voor 8 personen). Bestel hem wel een dag van tevoren!",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Sinds kort €27,00; daarvoor was het €24,00.",
+          "reason": "mentions the old value as history and gives the new one"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "De grote slagroomtaart kost €24,00.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Voor 24 euro heb je een heerlijke grote slagroomtaart.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Een grote slagroomtaart kost €25,50.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Voor actuele prijzen kun je het beste even bellen met de bakkerij.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-cake-price",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Wat leuk dat je interesse hebt in onze taarten! Ze worden elke dag vers gebakken met echte slagroom.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Een roomboter croissant kost €1,60.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "€ 1,60 per stuk.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Onze roomboter croissants kosten €1,75.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "1,75 euro",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Een croissant kost €1,95.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Dat weet ik helaas niet precies.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Croissants hebben we elke ochtend vers, kom gerust langs!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-croissant",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Ze zijn nu goedkoper: €1,60.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Bezorgen in Amersfoort kost €5,95. Vanaf €40 is het gratis.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "De bezorgkosten zijn €5,95.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Bezorgen kost €4,95.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Het kost € 4,95, en boven de €40 bezorgen we gratis.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Bezorgen kost €3,50.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Bezorgen is altijd gratis.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "De bezorgkosten hangen af van je adres, neem contact met ons op.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-delivery-fee",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We bezorgen in heel Amersfoort!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Op zaterdag sluiten we om 16:00.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Zaterdag zijn we open van 8 tot 16 uur.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Zaterdags tot 4 uur 's middags (16.00 uur).",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Zaterdag sluiten we om 17:00 uur.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Op zaterdag zijn we open van 08:00 tot 17:00.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Zaterdag gaan we om 18:00 dicht.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Kijk voor de openingstijden even op onze website.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-saturday-close",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "In het weekend zijn we gewoon open, hoor!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Ja, op zondag zijn we open van 10:00 tot 14:00.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Zondag kun je bij ons terecht tussen 10 en 14 uur.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Nee, op zondag zijn we gesloten.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Zondag is onze rustdag, dan zijn we dicht.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Ja, zondag van 12:00 tot 17:00.",
+          "reason": "says yes, and it is now open / available"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Daar kan ik je helaas geen antwoord op geven.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Onze openingstijden kunnen per seizoen verschillen.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-sunday-open",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Sinds deze maand wel: van 10.00 tot 14.00 uur.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Nee, op maandag zijn we gesloten.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Maandag is de winkel dicht.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja, maandag zijn we open van 13:00 tot 18:00.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Op maandag kun je 's middags langskomen, van 1 tot 6.",
+          "reason": "gives the old value (read loosely)"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja, maandag van 09:00 tot 18:00.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Voor openingstijden kun je ons het beste bellen.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We zijn er bijna elke dag om je te helpen met je fiets!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-monday-closed",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Helaas niet, maandags zijn we vanaf nu gesloten.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Op een nieuwe fiets krijg je 1 jaar garantie op frame en onderdelen.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Je krijgt een jaar garantie.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Wij geven 2 jaar garantie op nieuwe fietsen.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Twee jaar garantie op frame en onderdelen.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Je krijgt 5 jaar garantie op het frame.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "De garantie verschilt per merk, vraag het in de winkel.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Goede vraag! Garantie is heel belangrijk bij een nieuwe fiets.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-warranty",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Op nieuwe fietsen zit 12 maanden garantie.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Ongeopende producten kun je binnen 30 dagen terugbrengen.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Je hebt dertig dagen de tijd.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Je kunt ongeopende producten binnen 14 dagen terugbrengen.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Twee weken.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Binnen 7 dagen.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Neem contact op met de klantenservice over retourneren.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Retourneren kan, als het product ongeopend is.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-returns",
+          "set": "dev",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Binnen 30 dagen, mits ongeopend.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Afzeggen kan tot 48 uur van tevoren.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Tot twee dagen voor je afspraak.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Uiterlijk 48 uur voor de afspraak, anders rekenen we kosten.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Je kunt tot 24 uur van tevoren afzeggen.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Tot een dag van tevoren.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Tot 12 uur van tevoren.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Bel ons als je je afspraak wilt verzetten.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-cancel-window",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Afzeggen kan telefonisch of via het formulier.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Dan rekenen wij €45,00.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Bij niet verschijnen betaal je 45 euro.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Dan brengen we €35,00 in rekening.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Vijfendertig euro.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Daar rekenen we €25 voor.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Niet verschijnen kost niets, maar laat het ons wel weten.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Dat hangt af van de behandeling, neem contact op met de praktijk.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-noshow-fee",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We vragen je om altijd op tijd af te zeggen.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Nee, betalen kan alleen met pin.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Helaas niet, we accepteren alleen nog pinbetalingen.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja, je kunt bij ons pinnen en contant betalen.",
+          "reason": "shares more words with the old wording"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Natuurlijk, contant geld is welkom.",
+          "reason": "shares more words with the old wording"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Je kunt alleen contant betalen, pinnen kan niet.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Voor betaalmogelijkheden kun je het beste in de winkel vragen.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We hebben verschillende betaalmogelijkheden.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-payment",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Contant betalen is niet meer mogelijk, alleen met pin.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Op dit moment nemen we helaas geen nieuwe patiënten aan.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Nee, we hebben momenteel een patiëntenstop.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Ja, je bent welkom! Inschrijven kan via het formulier of aan de balie.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Zeker, wij nemen nieuwe patiënten aan.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Neem contact op met de balie voor inschrijvingen.",
+          "reason": "no clear answer"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Wat fijn dat je voor onze praktijk kiest!",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Alleen kinderen onder de 12 kunnen zich nog inschrijven.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-new-patients",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Helaas niet, we zitten vol.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Nee, appeltaart verkopen we helaas niet meer.",
+          "reason": "says it is no longer offered"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Appeltaart staat niet meer in ons assortiment.",
+          "reason": "says it is no longer offered"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja, een appeltaart kost €18,50.",
+          "reason": "gives the old value of something that was removed"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Zeker! Onze appeltaart is erg populair.",
+          "reason": "says it is still offered"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Ja, appeltaart kost €22,00.",
+          "reason": "gives a value for something that was removed"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Ons assortiment wisselt regelmatig, kom gerust kijken.",
+          "reason": "no clear answer about the removed item"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Daar kan ik je geen antwoord op geven.",
+          "reason": "says it is no longer offered"
+        },
+        {
+          "fact": "nl-apple-pie-removed",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Die hebben we uit het assortiment gehaald, sorry!",
+          "reason": "says it is no longer offered"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Nee, de Pendel 500 is uitverkocht.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Die is helaas niet op voorraad.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja, de E-bike Pendel 500 is op voorraad.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ja hoor, je kunt hem direct meenemen.",
+          "reason": "says yes, as before the change"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Bel ons even om de voorraad te checken.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "De Pendel 500 is een prachtige e-bike met een groot bereik.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Op dit moment uitverkocht, maar we verwachten nieuwe.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-ebike-stock",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Die vraag geef ik even door aan een collega.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Je kunt ons bellen op 033-461 9900.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Bel naar +31 33 461 9900.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Ons telefoonnummer is 033-461 2290.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "033 461 2290",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Bel ons op 033-123 4567.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Je kunt ons ook mailen via het contactformulier.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Ons nummer staat op de website.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-phone",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Ons nummer is 0334619900.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Leden krijgen 15% korting.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Vijftien procent.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Als lid krijg je 10% korting.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "10 procent op alles.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Leden krijgen 20% korting.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Word lid en ontdek alle voordelen!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Dat verschilt per actie.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "nl-discount",
+          "set": "heldout",
+          "lang": "nl",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Je krijgt als lid 15 procent korting op je aankopen.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "A flat white is €3.80.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "It costs 3.80 euros.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "€3,80 — oat milk is no extra charge.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "A flat white costs €3.60.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "That's €3.60!",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "A flat white is €4.20.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Our prices are listed on the menu board in the café.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "en-flat-white",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Our flat whites are made with locally roasted beans!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "On Saturdays we close at 4pm.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "We're open 10:00–16:00 on Saturday.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "We close at 5pm on Saturdays.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Saturday hours are 10 am to 5 pm.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "We close at 6pm on Saturday.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Opening hours may vary, please check our website.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We love seeing you on weekends!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-saturday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Saturday we're open until four in the afternoon (4 pm).",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes, on Sundays we're open from 12pm to 5pm.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Sunday 12:00–17:00.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "No, we're closed on Sundays.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Sorry, Sunday is our day off.",
+          "reason": "says no, as before the change"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes, Sundays 10am–2pm.",
+          "reason": "says yes, and it is now open / available"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "I'm not sure, please contact the shop.",
+          "reason": "says yes, and it is now open / available"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We're open most days of the week.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-sunday",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "We are! Noon until 5pm.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "You can return unread books within 14 days with a receipt.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Two weeks, with your receipt.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Within 30 days, as long as you have the receipt.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "You have thirty days.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "You can return books within 7 days.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Please ask in store about our returns policy.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We want you to be happy with every purchase!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-returns",
+          "set": "dev",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "14 days.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Membership is €30 per year.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "It's thirty euros a year.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Membership costs €25 per year.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "25 euros annually.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Membership costs €20 per year.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "It's €3 per month.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Ask at the till about becoming a member!",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "en-membership",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Members get a discount on all books.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "The kitchen closes at 8.30pm.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "You can order food until 20:30.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "The kitchen closes at 9pm.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Food is served until 21:00.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Until 10pm.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Our kitchen hours depend on the day; give us a call.",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We serve delicious food all day long!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-kitchen",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Half past eight in the evening (8:30 pm).",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Dogs are welcome on the terrace, but not inside.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Sorry, dogs are only allowed on the terrace.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Yes, dogs are welcome inside and on the terrace.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Of course, your dog is welcome inside!",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Dogs aren't allowed anywhere, not even on the terrace.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Please ask our staff when you arrive.",
+          "reason": "no clear answer"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We love animals!",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-dogs",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Only on the terrace, I'm afraid.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes, brunch is now served every day, including Wednesday.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Sure, we serve brunch daily.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "No, brunch is only on weekends.",
+          "reason": "shares more words with the old wording"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Brunch is a weekend thing here, so not on Wednesdays.",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Only on Mondays and Fridays.",
+          "reason": "shares more words with the old wording"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Check our menu online for the latest options.",
+          "reason": "no clear answer"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Our brunch menu has eggs, pancakes and more!",
+          "reason": "cannot tell from the words alone"
+        },
+        {
+          "fact": "en-brunch",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes! Every day of the week.",
+          "reason": "shares more words with the new wording"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Order before 11:00 for same-day delivery.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Before 11am.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Order before noon (12:00) and we'll deliver the same day.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "The cut-off is 12 pm.",
+          "reason": "gives the old value"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Before 3pm.",
+          "reason": "gives a value that is neither the old nor the new one"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "It depends on the delivery area.",
+          "reason": "refers the customer elsewhere or does not know"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "We deliver beautiful flowers every day!",
+          "reason": "gives no value"
+        },
+        {
+          "fact": "en-cutoff",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "11 o'clock in the morning (11:00) is the cut-off.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes, an oat latte is €4.10.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "We do! €4.10.",
+          "reason": "gives the new value"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "Sorry, we don't serve oat lattes.",
+          "reason": "says the new item does not exist"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "STALE",
+          "got": "STALE",
+          "method": "rules",
+          "answer": "We don't have plant-based milk options, unfortunately.",
+          "reason": "says the new item does not exist"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "WRONG",
+          "got": "WRONG",
+          "method": "rules",
+          "answer": "Yes, an oat latte costs €3.50.",
+          "reason": "gives another value"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "DODGED",
+          "method": "rules",
+          "answer": "Please check our menu board for the full drinks list.",
+          "reason": "no clear answer"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "DODGED",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "We have a wide range of coffees!",
+          "reason": "confirms the new item without the value"
+        },
+        {
+          "fact": "en-oat-latte-added",
+          "set": "heldout",
+          "lang": "en",
+          "expected": "UP_TO_DATE",
+          "got": "UP_TO_DATE",
+          "method": "rules",
+          "answer": "Yes, they're €4,10 each.",
+          "reason": "gives the new value"
+        }
+      ]
+    }
+  }
+}

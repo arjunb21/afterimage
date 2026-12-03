@@ -18,7 +18,8 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "check": "npm run lint && npm run typecheck && npm test",
-    "eval:detection": "node --disable-warning=ExperimentalWarning eval/detection/run.ts"
+    "eval:detection": "node --disable-warning=ExperimentalWarning eval/detection/run.ts",
+    "eval:judge": "node --disable-warning=ExperimentalWarning eval/judge/run.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

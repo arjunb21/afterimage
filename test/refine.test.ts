@@ -34,10 +34,10 @@ describe("LLM fact extraction", () => {
     expect(c).toMatchObject({ entity: "betaalmethoden", attribute: "payment methods", method: "llm", oldValue: "pin en contant", newValue: "alleen pin" });
   });
 
-  it("lets the model overrule 'meaningful' for wording-only changes", async () => {
+  it("does not let the model overrule 'meaningful' (the rules decide, see D8)", async () => {
     const llm = fakeLlm({ meaningful: false, entity: "x", attribute: "y", old_value: "", new_value: "" });
     const [c] = await refineChanges([wording], { llm, model: "m" });
-    expect(c!.meaningful).toBe(false);
+    expect(c!.meaningful).toBe(true);
   });
 
   it("never lets the model drop a change in a value (prices, times are decided by rules)", async () => {

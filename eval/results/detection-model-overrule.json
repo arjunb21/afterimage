@@ -1,0 +1,317 @@
+{
+  "note": "Detection run of 2026-12-03 where the model was allowed to overrule the rules on wording-only changes. Led to decision D8 (rules decide, model names).",
+  "generatedAt": "2026-12-03T17:38:59.201Z",
+  "modes": {
+    "none": {
+      "all": {
+        "cases": 118,
+        "meaningfulCases": 69,
+        "noiseCases": 49,
+        "expected": 70,
+        "found": 70,
+        "predicted": 72,
+        "correct": 70,
+        "precision": 0.9722222222222222,
+        "recall": 1,
+        "f1": 0.9859154929577464,
+        "noiseCasesAlerted": 2,
+        "falseAlarmRate": 0.04081632653061224
+      },
+      "dev": {
+        "cases": 24,
+        "meaningfulCases": 15,
+        "noiseCases": 9,
+        "expected": 16,
+        "found": 16,
+        "predicted": 16,
+        "correct": 16,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "noiseCasesAlerted": 0,
+        "falseAlarmRate": 0
+      },
+      "heldout": {
+        "cases": 61,
+        "meaningfulCases": 34,
+        "noiseCases": 27,
+        "expected": 34,
+        "found": 34,
+        "predicted": 34,
+        "correct": 34,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "noiseCasesAlerted": 0,
+        "falseAlarmRate": 0
+      },
+      "blind": {
+        "cases": 33,
+        "meaningfulCases": 20,
+        "noiseCases": 13,
+        "expected": 20,
+        "found": 20,
+        "predicted": 22,
+        "correct": 20,
+        "precision": 0.9090909090909091,
+        "recall": 1,
+        "f1": 0.9523809523809523,
+        "noiseCasesAlerted": 2,
+        "falseAlarmRate": 0.15384615384615385
+      },
+      "seconds": 0.204,
+      "misses": [
+        {
+          "id": "b-n-cafe-live",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "Closed now",
+              "old": "Open now",
+              "reason": "a value changed"
+            }
+          ]
+        },
+        {
+          "id": "b-n-gym-online",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "141 leden nu online",
+              "old": "128 leden nu online",
+              "reason": "a value changed"
+            }
+          ]
+        }
+      ]
+    },
+    "gemma4:e2b": {
+      "all": {
+        "cases": 118,
+        "meaningfulCases": 69,
+        "noiseCases": 49,
+        "expected": 70,
+        "found": 68,
+        "predicted": 70,
+        "correct": 68,
+        "precision": 0.9714285714285714,
+        "recall": 0.9714285714285714,
+        "f1": 0.9714285714285714,
+        "noiseCasesAlerted": 2,
+        "falseAlarmRate": 0.04081632653061224
+      },
+      "dev": {
+        "cases": 24,
+        "meaningfulCases": 15,
+        "noiseCases": 9,
+        "expected": 16,
+        "found": 15,
+        "predicted": 15,
+        "correct": 15,
+        "precision": 1,
+        "recall": 0.9375,
+        "f1": 0.967741935483871,
+        "noiseCasesAlerted": 0,
+        "falseAlarmRate": 0
+      },
+      "heldout": {
+        "cases": 61,
+        "meaningfulCases": 34,
+        "noiseCases": 27,
+        "expected": 34,
+        "found": 33,
+        "predicted": 33,
+        "correct": 33,
+        "precision": 1,
+        "recall": 0.9705882352941176,
+        "f1": 0.9850746268656716,
+        "noiseCasesAlerted": 0,
+        "falseAlarmRate": 0
+      },
+      "blind": {
+        "cases": 33,
+        "meaningfulCases": 20,
+        "noiseCases": 13,
+        "expected": 20,
+        "found": 20,
+        "predicted": 22,
+        "correct": 20,
+        "precision": 0.9090909090909091,
+        "recall": 1,
+        "f1": 0.9523809523809523,
+        "noiseCasesAlerted": 2,
+        "falseAlarmRate": 0.15384615384615385
+      },
+      "seconds": 38.617,
+      "misses": [
+        {
+          "id": "bak-email",
+          "set": "heldout",
+          "found": 0,
+          "expected": 1,
+          "wrong": 0,
+          "predictions": []
+        },
+        {
+          "id": "den-new-patients",
+          "set": "dev",
+          "found": 0,
+          "expected": 1,
+          "wrong": 0,
+          "predictions": []
+        },
+        {
+          "id": "b-n-cafe-live",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "Closed now",
+              "old": "Open now",
+              "reason": "a value changed"
+            }
+          ]
+        },
+        {
+          "id": "b-n-gym-online",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "141 leden nu online",
+              "old": "128 leden nu online",
+              "reason": "a value changed"
+            }
+          ]
+        }
+      ]
+    },
+    "qwen3.5:9b": {
+      "all": {
+        "cases": 118,
+        "meaningfulCases": 69,
+        "noiseCases": 49,
+        "expected": 70,
+        "found": 70,
+        "predicted": 75,
+        "correct": 71,
+        "precision": 0.9466666666666667,
+        "recall": 1,
+        "f1": 0.9726027397260273,
+        "noiseCasesAlerted": 4,
+        "falseAlarmRate": 0.08163265306122448
+      },
+      "dev": {
+        "cases": 24,
+        "meaningfulCases": 15,
+        "noiseCases": 9,
+        "expected": 16,
+        "found": 16,
+        "predicted": 16,
+        "correct": 16,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "noiseCasesAlerted": 0,
+        "falseAlarmRate": 0
+      },
+      "heldout": {
+        "cases": 61,
+        "meaningfulCases": 34,
+        "noiseCases": 27,
+        "expected": 34,
+        "found": 34,
+        "predicted": 36,
+        "correct": 35,
+        "precision": 0.9722222222222222,
+        "recall": 1,
+        "f1": 0.9859154929577464,
+        "noiseCasesAlerted": 1,
+        "falseAlarmRate": 0.037037037037037035
+      },
+      "blind": {
+        "cases": 33,
+        "meaningfulCases": 20,
+        "noiseCases": 13,
+        "expected": 20,
+        "found": 20,
+        "predicted": 23,
+        "correct": 20,
+        "precision": 0.8695652173913043,
+        "recall": 1,
+        "f1": 0.9302325581395349,
+        "noiseCasesAlerted": 3,
+        "falseAlarmRate": 0.23076923076923078
+      },
+      "seconds": 165.816,
+      "misses": [
+        {
+          "id": "noise-price-format",
+          "set": "heldout",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "€ 24,-",
+              "old": "€24,00",
+              "reason": "the model judged that this changes what customers are told"
+            }
+          ]
+        },
+        {
+          "id": "b-n-salon-format",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "Knippen heren | € 29,00",
+              "old": "Knippen heren | €29,-",
+              "reason": "the model judged that this changes what customers are told"
+            }
+          ]
+        },
+        {
+          "id": "b-n-cafe-live",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "Closed now",
+              "old": "Open now",
+              "reason": "a value changed"
+            }
+          ]
+        },
+        {
+          "id": "b-n-gym-online",
+          "set": "blind",
+          "found": 0,
+          "expected": 0,
+          "wrong": 1,
+          "predictions": [
+            {
+              "new": "141 leden nu online",
+              "old": "128 leden nu online",
+              "reason": "a value changed"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

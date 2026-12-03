@@ -50,6 +50,13 @@ interface Prepared {
 
 const norm = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
 
+/** "Sunday: closed" → "sunday"; "Maandag | 08:00" → "maandag". Short labels only. */
+function labelOf(text: string): string | undefined {
+  const m = /^([^:|]{1,40})\s*[:|]/.exec(text);
+  if (!m || !/\p{L}{2,}/u.test(m[1]!)) return undefined;
+  return norm(m[1]);
+}
+
 /** The value keys of a text, ignoring values that sit inside noise (e.g. the "3" in "nog 3 op voorraad"). */
 export function meaningfulKeys(text: string): string[] {
   return valueKeys(extractValues(maskNoise(text)));
@@ -99,7 +106,7 @@ function levenshtein(a: string, b: string): number {
 
 // Words whose appearance or disappearance flips the meaning of a sentence.
 const NEGATION = new Set([
-  "niet", "geen", "nooit", "zonder", "alleen", "uitsluitend", "enkel", "behalve", "niets", "meer",
+  "niet", "geen", "nooit", "zonder", "alleen", "uitsluitend", "enkel", "behalve", "niets",
   "not", "no", "never", "without", "only", "except", "cannot", "can't", "don't", "doesn't", "won't", "longer", "nothing",
 ]);
 
@@ -113,8 +120,8 @@ const STOPWORDS = new Set([
 // Topics where a reworded sentence usually changes what a customer is told.
 const POLICY_STEMS = [
   "retour", "terug", "return", "refund", "ruil", "exchang", "annuler", "cancel", "betal", "pay", "pin", "contant", "cash",
-  "creditcard", "credit card", "ideal", "tikkie", "bezorg", "lever", "deliver", "verzend", "ship", "ophaal", "ophalen",
-  "pick up", "pickup", "collect", "garantie", "warrant", "reserv", "book", "afspraak", "appointment", "open", "gesloten",
+  "betaal", "creditcard", "credit card", "card", "kaart", "ideal", "tikkie", "bezorg", "lever", "deliver", "verzend", "ship", "ophaal", "ophalen",
+  "pick up", "pickup", "collect", "garantie", "warrant", "reserv", "booking", "afspraak", "appointment", "open", "gesloten",
   "closed", "allergi", "gluten", "lactose", "noten", "nuts", "vegan", "vegetar", "halal", "hond", "dog", "huisdier", "pet",
   "parkeer", "parking", "rolstoel", "wheelchair", "toegankelijk", "accessib", "adres", "address", "telefoon", "phone",
   "e-mail", "email", "kosten", "cost", "prijs", "price", "tarief", "rate", "fee", "gratis", "free", "korting", "discount",
@@ -122,13 +129,15 @@ const POLICY_STEMS = [
   "maximum", "vooraf", "advance", "aanbetaling", "deposit", "cadeaubon", "gift card", "giftcard", "verzeker", "insur",
   "vergoed", "reimburs", "eigen risico", "deductible", "spoed", "emergency", "inschrijv", "regist", "wachttijd", "waiting",
   "huur", "rent", "leen", "loan", "proefrit", "test ride", "abonnement", "subscription", "opzeg", "terminat", "geldig",
-  "valid", "leeftijd", "age", "kinderen", "children", "student", "bestel", "order", "voorraad", "stock", "uitverkocht",
+  "valid", "leeftijd", "minimum age", "kinderen", "children", "student", "bestel", "order", "voorraad", "stock", "uitverkocht",
   "sold out", "beschikbaar", "available", "verkrijgbaar", "assortiment", "range",
 ];
 
+// Stems match at the start of a word: "retourbeleid" and "bezorgkosten" count, "coffee" is not a "fee".
+const POLICY_RE = new RegExp(`(?<![\\p{L}])(?:${POLICY_STEMS.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "iu");
+
 function hasPolicyTopic(text: string): boolean {
-  const t = text.toLowerCase();
-  return POLICY_STEMS.some((s) => t.includes(s));
+  return POLICY_RE.test(text);
 }
 
 /** Words that changed between two texts, ignoring stopwords. */
@@ -159,7 +168,8 @@ function wordingVerdict(oldText: string, newText: string): { meaningful: boolean
   if (r.length === a.length && r.every((x) => typo(x, a)) && a.every((y) => typo(y, r))) {
     return { meaningful: false, reason: "spelling fix" };
   }
-  if (hasPolicyTopic(oldText) || hasPolicyTopic(newText)) return { meaningful: true, reason: "wording of a policy changed" };
+  // Look for the topic in the words that changed: "vertrouwd adres" in a reworded slogan is not an address change.
+  if (hasPolicyTopic([...r, ...a].join(" "))) return { meaningful: true, reason: "wording of a policy changed" };
   return { meaningful: false, reason: "wording changed, but no value or policy topic (e.g. a slogan)" };
 }
 
@@ -236,6 +246,8 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
   pairUp((o, n) => !o.rec.key && !n.rec.key && o.template === n.template, true);
   // Same row label under the same heading (a table row "Zondag | Gesloten" → "Zondag | 10:00 - 14:00").
   pairUp((o, n) => !!o.rec.entity && norm(o.rec.entity) === norm(n.rec.entity) && norm(o.rec.context) === norm(n.rec.context), true);
+  // Same label before a colon ("Sunday: closed" → "Sunday: 12pm–5pm").
+  pairUp((o, n) => !o.rec.key && !n.rec.key && labelOf(o.rec.text) !== undefined && labelOf(o.rec.text) === labelOf(n.rec.text) && norm(o.rec.context) === norm(n.rec.context), true);
   // Similar wording, preferring the same heading.
   const remainingOld = olds.filter((o) => !o.used);
   const candidates: [number, Prepared, Prepared][] = [];
@@ -252,6 +264,27 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
     o.used = true;
     n.used = true;
     pairs.push([o, n]);
+  }
+
+  // The only changed line under a heading, on both sides: a rewrite of the same line.
+  const byContext = (list: Prepared[]) => {
+    const m = new Map<string, Prepared[]>();
+    for (const p of list) {
+      if (p.used || p.rec.key || !p.rec.context) continue;
+      const k = norm(p.rec.context);
+      m.set(k, [...(m.get(k) ?? []), p]);
+    }
+    return m;
+  };
+  const oldCtx = byContext(olds);
+  const newCtx = byContext(news);
+  for (const [ctx, os] of oldCtx) {
+    const ns = newCtx.get(ctx);
+    if (os.length === 1 && ns?.length === 1) {
+      os[0]!.used = true;
+      ns[0]!.used = true;
+      pairs.push([os[0]!, ns[0]!]);
+    }
   }
 
   const out: DetectedChange[] = [];
@@ -306,8 +339,30 @@ export function detectChanges(oldRecords: ContentRecord[], newRecords: ContentRe
     if (p.rec.context !== undefined) change.context = p.rec.context;
     return change;
   };
-  for (const o of olds) if (!o.used) out.push(single(o, "removed"));
-  for (const n of news) if (!n.used) out.push(single(n, "added"));
+  // A product card that appears or disappears as a whole (its heading and the lines under it) is one change.
+  const emitLeftovers = (list: Prepared[], type: "added" | "removed") => {
+    const left = list.filter((p) => !p.used);
+    const consumed = new Set<Prepared>();
+    for (const heading of left) {
+      const members = left.filter((p) => p !== heading && p.rec.context !== undefined && p.rec.context === heading.rec.text);
+      if (members.length === 0) continue;
+      consumed.add(heading);
+      for (const m of members) consumed.add(m);
+      const keys = [...new Set(members.flatMap((m) => m.keys))];
+      const merged: Prepared = {
+        rec: { text: members.map((m) => m.rec.text).join(" · "), context: heading.rec.text, entity: heading.rec.text },
+        masked: members.map((m) => m.masked).join(" · "),
+        template: members.map((m) => m.template).join(" · "),
+        keys,
+        fact: `${norm(heading.rec.text)}|card`,
+        used: true,
+      };
+      out.push(single(merged, type));
+    }
+    for (const p of left) if (!consumed.has(p)) out.push(single(p, type));
+  };
+  emitLeftovers(olds, "removed");
+  emitLeftovers(news, "added");
   return out;
 }
 

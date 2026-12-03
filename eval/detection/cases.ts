@@ -16,7 +16,7 @@ export interface Expect {
 }
 export interface Case {
   id: string;
-  set: "dev" | "heldout";
+  set: "dev" | "heldout" | "blind";
   format: "html" | "jsonld" | "csv" | "pdf";
   base: string;
   label: "meaningful" | "noise";

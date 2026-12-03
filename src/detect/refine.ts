@@ -4,9 +4,9 @@
  *
  * What the model may and may not decide:
  * - It names the entity and attribute, and summarises the old and new value in a few words.
- * - For wording-only changes (no value changed), it decides whether the change is meaningful.
- * - It can never drop a change where a value (price, time, period, status) changed: the rules
- *   decide those, because a missed price change is the one failure this tool exists to prevent.
+ * - It does not decide whether a change is meaningful: the rules do. When the model was allowed to
+ *   overrule them on wording-only changes, the small model dropped two real changes and the 9B
+ *   model flagged two re-formatted prices (eval/results/detection-model-overrule.json, D8).
  * - A name that shares no word with the text is treated as made up and ignored.
  */
 import { z } from "zod";
@@ -78,10 +78,6 @@ export async function refineChanges(changes: DetectedChange[], opts: RefineOptio
       out.push(base);
       continue;
     }
-    // Rules decide whenever a value is involved; the model decides wording-only changes.
-    const hasValues = (keys: string[]) => keys.some((k) => !k.startsWith("number:"));
-    const valueInvolved =
-      c.type === "updated" ? c.oldKeys.join("|") !== c.newKeys.join("|") : hasValues(c.oldKeys) || hasValues(c.newKeys);
     try {
       const r = await opts.llm.chatJson({
         model: opts.model,
@@ -101,10 +97,6 @@ export async function refineChanges(changes: DetectedChange[], opts: RefineOptio
       if (r.attribute.trim() && !c.attribute.startsWith("opening hours")) refined.attribute = r.attribute.trim();
       if (r.old_value.trim()) refined.oldValue = r.old_value.trim();
       if (r.new_value.trim()) refined.newValue = r.new_value.trim();
-      if (!valueInvolved) {
-        refined.meaningful = r.meaningful;
-        refined.reason = r.meaningful ? "the model judged that this changes what customers are told" : "the model judged the change harmless";
-      }
       out.push(refined);
     } catch {
       out.push(base);

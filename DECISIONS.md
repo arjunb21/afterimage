@@ -22,3 +22,24 @@ Each important decision, the alternatives, and why. Written so it can be explain
 - **Decided:** every source and agent needs `authorized: true` and an `owner_contact`; anything that looks like a secret (keys named `*password*`/`*token*`/`api_key`, webhook URLs, `user:pass@` URLs) is refused with a message saying which environment variable to use instead; real websites get polite minimum intervals (sources at most every 15 minutes, at least 10 seconds between questions, at most 200 questions per agent per day). Local hosts (`localhost`, `*.test`) may go faster for the demo.
 - **Why:** a rule only in the README is a suggestion. Refusing at load time gives a clear error before anything runs; the second check where fetching and probing happen protects against code paths that skip the loader.
 - **Rejected:** warnings instead of errors (easy to ignore); allowing inline secrets "for local use" (they end up committed).
+
+## D5. The fetcher never leaves the site it was authorized for
+- **Decided:** redirects are followed by hand (at most 5 hops), only within the same site, with a robots.txt check on every hop. Bodies are read with a hard size cap (10 MB) while streaming. In the browser, every request goes through a guard on the whole browser context: images, media and fonts are dropped, a top-level navigation to another site is blocked, popups are closed, and private network addresses (including IPv6 forms that hide an IPv4 address) are blocked unless the authorized URL is itself local. robots.txt that answers 5xx or not at all means "disallow everything" (RFC 9309); a 4xx means "no rules".
+- **Why:** `authorized: true` covers one site. An open redirect or a script on that site must not turn Afterimage into a tool that fetches someone else's pages or the server's own internal network (SSRF). Found and fixed in two security-review rounds in Phase 1.
+- **Rejected:** `fetch`'s automatic redirects (no robots check per hop, can leave the site); a guard on the page only (popups and workers escape it).
+- **Known limit:** the private-address check resolves DNS before the request, so a hostile DNS server could answer differently a moment later (DNS rebinding). The deployment guide recommends an egress firewall in Docker for this.
+
+## D6. Evaluation protocol: dev, held-out and blind sets; first numbers recorded before tuning
+- **Decided:** every eval case is tagged `dev` or `heldout`; rules are tuned only while looking at dev failures, and the first-run numbers are saved in `eval/results/` before any tuning. For change detection, a separate blind set on four new businesses was written after tuning and scored once; its failures are reported, not fixed. Labels are frozen before a run; the one label changed (an e-bike stock answer) was changed before any run and is noted in the case file.
+- **Why:** with hand-written rules it is easy to reach 100% on your own examples. The held-out and blind numbers are the honest ones.
+- **Rejected:** a single set tuned until perfect (overfits and proves nothing).
+
+## D7. Noise is masked before comparing, and masking is narrow
+- **Decided:** "Last updated 3 December", "2 hours ago", visitor counters, ratings, copyright years, session tokens, cookie banners and ad labels are replaced by placeholders before two versions are compared. Dates are only masked after an "updated/printed/posted" phrase, because "closed on 24 December" is a fact.
+- **Why:** noise that reaches the comparison becomes a false alert, and false alerts teach people to ignore the tool.
+- **Rejected:** ignoring all dates and numbers (would miss real changes like holiday closures and prices).
+
+## D8. Rules decide whether a change matters; the model only names it
+- **Decided:** whether a change is meaningful is decided by deterministic rules (values changed, a negation or policy word changed, a line was added or removed under a fact heading). The local model is only asked to name the entity and attribute in plain words ("large cake", "price") so questions read naturally. The model's answer is only used when it is grounded in the page text.
+- **Why (measured):** letting the model overrule the rules made both models worse on the held-out set. `gemma4:e2b` dropped recall to 97.1% (it called a new e-mail address and "no new patients" unimportant); `qwen3.5:9b` dropped precision to 94.7% (it flagged a price re-format and a salon price written differently as changes). Rules alone: 100% precision and recall on the tuned set. Evidence: `eval/results/detection-model-overrule.json`.
+- **Rejected:** model-decides (worse and 40–170 s slower per run); no model at all (questions about "row 3 of the price table" read badly).

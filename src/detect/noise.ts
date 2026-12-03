@@ -13,7 +13,7 @@ const RULES: [RegExp, string][] = [
   // "Laatst bijgewerkt: 3 december 2026 om 10:15", "Last updated on Dec 3, 2026"
   [
     new RegExp(
-      String.raw`(?:laatst\s+bijgewerkt|laatste\s+update|bijgewerkt|last\s+updated|last\s+modified|updated|gewijzigd|gepubliceerd|published|geplaatst|posted)\s*:?\s*(?:op|on)?\s*${DATEISH}${CLOCK}`,
+      String.raw`(?:laatst\s+bijgewerkt|laatste\s+update|bijgewerkt|last\s+updated|last\s+modified|updated|gewijzigd|gepubliceerd|published|geplaatst|posted|gedrukt|afgedrukt|printed|gegenereerd|generated|aangemaakt|created)\s*:?\s*(?:op|on)?\s*${DATEISH}${CLOCK}`,
       "giu",
     ),
     "{updated}",

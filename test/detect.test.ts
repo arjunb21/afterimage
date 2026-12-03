@@ -150,3 +150,48 @@ describe("fact keys", () => {
     expect(factKeyOf({ text: "Maandag | 08:00 - 18:00" })).toBe(factKeyOf({ text: "Maandag | 08:00 - 17:00" }));
   });
 });
+
+describe("grouping and pairing", () => {
+  const cards = `<h2>Taarten</h2><div><h3>Appeltaart</h3><p>€18,50</p><p>Nog 4 op voorraad</p></div><div><h3>Kwarktaart</h3><p>€21,95</p><p>Op voorraad</p></div>`;
+
+  it("reports a removed product once, not once per line", () => {
+    const after = cards.replace(`<div><h3>Appeltaart</h3><p>€18,50</p><p>Nog 4 op voorraad</p></div>`, "");
+    const c = meaningful(page(cards), page(after));
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ type: "removed", entity: "Appeltaart" });
+    expect(c[0]!.oldText).toContain("€18,50");
+  });
+
+  it("pairs lines with the same label ('Sunday: closed' → 'Sunday: 12pm–5pm')", () => {
+    const a = page(`<h2>Opening hours</h2><ul><li>Saturday: 10am–5pm</li><li>Sunday: closed</li></ul>`);
+    const b = page(`<h2>Opening hours</h2><ul><li>Saturday: 10am–5pm</li><li>Sunday: 12pm–5pm</li></ul>`);
+    const [c, ...rest] = meaningful(a, b);
+    expect(rest).toEqual([]);
+    expect(c).toMatchObject({ type: "updated", attribute: "opening hours (sun)" });
+  });
+
+  it("pairs the only changed line of a section even when it is reworded completely", () => {
+    const a = page(`<h2>Allergenen</h2><p>Al ons brood is lactosevrij.</p><h2>Contact</h2><p>Bel ons</p>`);
+    const b = page(`<h2>Allergenen</h2><p>Ons brood kan sporen van melk bevatten.</p><h2>Contact</h2><p>Bel ons</p>`);
+    const c = meaningful(a, b);
+    expect(c).toHaveLength(1);
+    expect(c[0]).toMatchObject({ type: "updated", newText: "Ons brood kan sporen van melk bevatten." });
+  });
+
+  it("judges policy topics on the words that changed, not on the whole sentence", () => {
+    const a = page(`<p>Een vertrouwd adres voor het hele gezin, al meer dan 25 jaar.</p>`);
+    const b = page(`<p>Al ruim 25 jaar een vertrouwd adres voor jong en oud.</p>`);
+    expect(meaningful(a, b)).toEqual([]);
+  });
+
+  it("does not see 'books' or 'bookshop' as a booking policy", () => {
+    const a = page(`<h1>Shop</h1><p>English books in the heart of Amsterdam.</p>`);
+    const b = page(`<h1>Shop</h1><p>Your English bookshop on the canals.</p>`);
+    expect(meaningful(a, b)).toEqual([]);
+  });
+
+  it("treats a printed-on date as noise", () => {
+    expect(maskNoise("Prijzen inclusief btw. Gedrukt op 1 december 2026.")).toBe(maskNoise("Prijzen inclusief btw. Gedrukt op 3 december 2026."));
+    expect(maskNoise("Generated on 2026-12-01")).toBe(maskNoise("Generated on 2026-12-03"));
+  });
+});

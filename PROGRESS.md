@@ -18,22 +18,22 @@ Notes for whoever resumes:
 - [x] Name check: no clear clash for "afterimage" (see DECISIONS.md D1)
 
 ## Phase 1: watching and change detection
-- [ ] Project setup: package.json, TypeScript, ESLint, Vitest, MIT licence, .gitignore, CI, private repo
-- [ ] Value normalisation (money, times, weekdays, months, numbers; Dutch and English)
-- [ ] Config: one YAML per client, zod validation, authorized + owner on every source and agent, secrets only via env
-- [ ] SQLite storage: sources, snapshots, facts with version history, changes, job state
-- [ ] Extractors: HTML (noise removal), JSON-LD, CSV, PDF
-- [ ] Fetcher: polite plain fetch, robots.txt, user agent, Playwright for JS pages (per source + automatic fallback)
-- [ ] Change detection with noise filtering, plus LLM fact extraction (Ollama, deterministic fallback)
-- [ ] Watch pipeline: check a source, store snapshot, emit "fact changed" events, retries with backoff
-- [ ] Eval: 50+ page edits incl. noise edits; precision/recall measured
+- [x] Project setup: package.json, TypeScript, ESLint, Vitest, MIT licence, .gitignore, CI, private repo
+- [x] Value normalisation (money, times, weekdays, months, numbers; Dutch and English)
+- [x] Config: one YAML per client, zod validation, authorized + owner on every source and agent, secrets only via env
+- [x] SQLite storage: sources, snapshots, facts with version history, changes, job state
+- [x] Extractors: HTML (noise removal), JSON-LD, CSV, PDF
+- [x] Fetcher: polite plain fetch, robots.txt, user agent, Playwright for JS pages (per source + automatic fallback)
+- [x] Change detection with noise filtering, plus LLM fact extraction (Ollama, deterministic fallback)
+- [x] Watch pipeline: check a source, store snapshot, emit "fact changed" events, retries with backoff
+- [x] Eval: 50+ page edits incl. noise edits; precision/recall measured
 - [ ] Security review + code review of Phase 1, findings fixed
 
 ## Phase 2: questions, probing, judging
 - [ ] Question generation (Dutch + English), LLM with template fallback
 - [ ] Probe adapters: web widget (iframe, shadow DOM), HTTP/JSON, OpenAI-compatible
 - [ ] Authorization checks, rate limits, CAPTCHA/login detection ("can't probe automatically")
-- [ ] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
+- [x] Judge: deterministic first, LLM for nuance; evidence stored (incl. screenshots)
 - [ ] Eval: 200+ labelled Q/A pairs; accuracy per verdict for gemma4:e2b and qwen3.5:9b
 - [ ] Security review + code review of Phase 2, findings fixed
 
