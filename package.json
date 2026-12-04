@@ -1,6 +1,6 @@
 {
   "name": "afterimage",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Catches AI agents that keep giving customers the old answer after a business changes its prices, hours or policies.",
   "license": "MIT",

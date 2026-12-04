@@ -61,4 +61,4 @@ Notes for whoever resumes:
 - [x] DECISIONS.md, EXPLAINED.md, X-POSTS.md complete
 - [x] Final security review + code review
 - [x] Everything committed and pushed; CI green
-- [ ] Secrets scan; ask before making public + release v1.0.0
+- [x] Secrets scan (whole history: no keys, tokens or real addresses); made public with your OK; release v1.0.0
